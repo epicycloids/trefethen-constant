@@ -74,5 +74,5 @@ tectonic --outdir dist paper/main.tex
 ```
 
 The output is `dist/main.pdf`. The
-[repository workflow](.github/workflows/paper.yml) runs the default
+[repository workflow](https://github.com/epicycloids/trefethen-constant/actions/workflows/paper.yml) runs the default
 verification command and builds the PDF.
