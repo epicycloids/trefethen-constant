@@ -1,0 +1,31 @@
+{
+  "format": "concatenated-gzip",
+  "sha256": "df2f97940c813ec8ad1a750ff4f08aa8450d9014ee32c947b28fff9b2de1867d",
+  "parts": [
+    {
+      "file": "witness.json.gz.part01",
+      "bytes": 50331648,
+      "sha256": "1d0e2dd169adfcedf0698f303a03a79051092f97a537bb2aeab8adb89443eb4d"
+    },
+    {
+      "file": "witness.json.gz.part02",
+      "bytes": 50331648,
+      "sha256": "d868870f691947a9c2c7355438cf6f04be9bc6d5be9a415f45e048fae12fb861"
+    },
+    {
+      "file": "witness.json.gz.part03",
+      "bytes": 50331648,
+      "sha256": "1393f80ab20ef68e80550fa44a934e5768d1da3d4d8d5c319c3ea15f601ae300"
+    },
+    {
+      "file": "witness.json.gz.part04",
+      "bytes": 50331648,
+      "sha256": "ba5cc3fc0589badc8ff9ffaa2d4eb711cb4294461c26efbb6865cd97a561f271"
+    },
+    {
+      "file": "witness.json.gz.part05",
+      "bytes": 32708082,
+      "sha256": "cd0669792472c7c4da90e564d4b24ac5ce29f8b9b054b89c49d55228d8362ad6"
+    }
+  ]
+}

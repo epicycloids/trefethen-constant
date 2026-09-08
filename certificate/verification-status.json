@@ -1,0 +1,35 @@
+{
+  "originating_calculation": {
+    "completed": true,
+    "record": "sampled.json",
+    "final_product_bits": 7168,
+    "far_terms": 1300,
+    "nodes": 178781
+  },
+  "scalar_quadrature": {
+    "completed": true,
+    "record": "scalars.json",
+    "bits": 4256
+  },
+  "final_calculation": {
+    "completed_precisions": [
+      8192,
+      4608
+    ],
+    "records": [
+      "final.json",
+      "final-4608.json"
+    ],
+    "identical_rational_endpoints": true
+  },
+  "separate_full_replay": {
+    "bits": 6144,
+    "workers": 12,
+    "memory_limit_mib": 98304,
+    "status": "terminated_without_certificate",
+    "kernel_build_seconds": 1831.62,
+    "observed_exit_code": 137,
+    "observed_signal": "SIGKILL",
+    "numerical_result_returned": false
+  }
+}

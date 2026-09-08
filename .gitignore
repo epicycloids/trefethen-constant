@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+work/
+dist/
+*.aux
+*.log
+*.out
