@@ -1,31 +1,49 @@
 {
   "format": "concatenated-gzip",
-  "sha256": "df2f97940c813ec8ad1a750ff4f08aa8450d9014ee32c947b28fff9b2de1867d",
+  "payload_format": "exact-dyadic-v1",
+  "bytes": 388406167,
+  "sha256": "83705a8d2492e6f086aa498a726fe1618eb56c58982766337eb9c566d309a703",
+  "nodes": 267173,
   "parts": [
     {
       "file": "witness.json.gz.part01",
-      "bytes": 50331648,
-      "sha256": "1d0e2dd169adfcedf0698f303a03a79051092f97a537bb2aeab8adb89443eb4d"
+      "bytes": 49000000,
+      "sha256": "c8a70b6cbd20ad2aef7d32c262db066db6d9b45eeeff19f95f7e65e8394ca416"
     },
     {
       "file": "witness.json.gz.part02",
-      "bytes": 50331648,
-      "sha256": "d868870f691947a9c2c7355438cf6f04be9bc6d5be9a415f45e048fae12fb861"
+      "bytes": 49000000,
+      "sha256": "51a92ca7bdd8d5b3dd98d356f3a1136c8239ac909d61c8dee0e9c55bd21f5d63"
     },
     {
       "file": "witness.json.gz.part03",
-      "bytes": 50331648,
-      "sha256": "1393f80ab20ef68e80550fa44a934e5768d1da3d4d8d5c319c3ea15f601ae300"
+      "bytes": 49000000,
+      "sha256": "ee8dd1ca4d810fc1f54de9533216e3c779753e73828c84601eb51e37a2bc6ef7"
     },
     {
       "file": "witness.json.gz.part04",
-      "bytes": 50331648,
-      "sha256": "ba5cc3fc0589badc8ff9ffaa2d4eb711cb4294461c26efbb6865cd97a561f271"
+      "bytes": 49000000,
+      "sha256": "f3cd358b83cfcfbe0fbade64e5bc918962c5217de3a3d8af550fd80ba2dadd3f"
     },
     {
       "file": "witness.json.gz.part05",
-      "bytes": 32708082,
-      "sha256": "cd0669792472c7c4da90e564d4b24ac5ce29f8b9b054b89c49d55228d8362ad6"
+      "bytes": 49000000,
+      "sha256": "f8cde46f36fcd6687a7dc13019b2b2496ad841b08f7e08a8a426f982b95dd880"
+    },
+    {
+      "file": "witness.json.gz.part06",
+      "bytes": 49000000,
+      "sha256": "2e036a5a9268d7a4ead6ec18ba8b728fd0f127be611e2091690bef72a1d2f0ca"
+    },
+    {
+      "file": "witness.json.gz.part07",
+      "bytes": 49000000,
+      "sha256": "c829d715e01e512c996e6b7c2b0a8b3699ad44b7fac6861158ded2502f30db10"
+    },
+    {
+      "file": "witness.json.gz.part08",
+      "bytes": 45406167,
+      "sha256": "34683367aa4eb872362bd70c0332d181692adf55987adfc95be9b3765174c937"
     }
   ]
 }

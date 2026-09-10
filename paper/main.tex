@@ -15,18 +15,18 @@
 \DeclareMathOperator{\diag}{diag}
 \title{A rigorous interval for the norm in\protect\\Trefethen's third challenge problem}
 \author{}
-\date{September 8, 2026}
+\date{September 10, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 The infinite matrix obtained by arranging the reciprocals of the positive
 integers along successive antidiagonals defines a compact operator on
 $\ell^2$. We give a computer-assisted enclosure of its norm with width
-$1.78492467114\cdot10^{-763}$, fixing 762 decimal places. The calculation
-uses positive Gaussian quadrature for counting measure, residual bounds
-for the largest singular value, and an explicit correction for the omitted
-infinite tail. The exact interval, the finite numerical data, and the
-programs needed to verify the interval accompany this paper.
+$1.97338654216\cdot10^{-871}$, fixing 870 decimal places. The calculation
+uses positive Gaussian quadrature for counting measure, a finite-rank
+Laplace approximation of the sampled matrix, and explicit bounds for
+the discretization error and the infinite tail. The exact interval,
+numerical data, and verification programs accompany this paper.
 \end{abstract}
 
 \section{The problem and the interval}
@@ -55,10 +55,12 @@ Let $L$ and $U$ be the terminating decimals specified in
 Appendix~\ref{app:interval}. Then
 \[
  L\leq T\leq U,
- \qquad U-L=1.78492467114\cdot10^{-763}.
+ \qquad U-L=1.97338654216\cdot10^{-871}.
 \]
-The endpoints have the same first 762 digits after the decimal point.
+The endpoints have the same first 870 digits after the decimal point.
 \end{theorem}
+
+The norm begins $T=1.27422415282122818821\ldots$.
 
 The enclosure is obtained in three stages. Section~\ref{sec:sampled}
 bounds the norm of a finite weighted quadrature matrix $B$.
@@ -94,15 +96,13 @@ the 273-digit computation~\cite[p.~16 of the author's manuscript]{trefethen2011}
 
 For Gaussian quadrature, Hermite interpolation, and the Hahn-polynomial
 recurrence used for counting measure, we use
-\cite[\S\S3.5, 18.19, 18.22]{dlmf}. The spectral estimates are applications
+\cite[\S\S3.3, 3.5, 18.19, 18.22]{dlmf}. The divided-difference
+product rule and integral representations are given by de Boor~\cite{deboor}.
+The spectral estimates are applications
 of the Rayleigh principle and the Kato--Temple inequality~\cite{kato}.
 In Section~\ref{sec:gram} we extend the sampled singular pair to the
-integer section and evaluate its Rayleigh quotient. Sloan's iterated
-Galerkin method gives related improvements of eigenfunction
-approximations~\cite{sloan}. Allouch and Tahrichi analyze a superconvergent
-Nystr\"om method and its iterated version for integral equations and
-eigenvalue problems~\cite{allouch}. Here we derive the quadrature and
-residual estimates for counting measure.
+integer section and evaluate its Rayleigh quotient, deriving the
+quadrature and residual estimates for counting measure.
 Arb supplies the real and complex interval arithmetic~\cite{johansson}.
 
 \section{Gaussian discretization and the sampled singular value}
@@ -182,61 +182,39 @@ any shift $t>\beta$ and any unit vector $q$,
 \end{equation}
 This follows by expanding in a spectral basis on $q_1^\perp$, where
 $|t-\lambda_i|\geq t-\beta$. We use this form when the residual is
-centered at a known approximate eigenvalue rather than its Rayleigh value.
+centered at a known approximate eigenvalue rather than its Rayleigh quotient.
 
 For $H_B=\left(\begin{smallmatrix}0&B\\B^T&0\end{smallmatrix}\right)$
 and $q=(\widehat x,\widehat y)/\sqrt2$, the quantities in
-\eqref{eq:trial} are the Rayleigh value and squared residual.
+\eqref{eq:trial} are the Rayleigh quotient and squared residual.
 Appendix~\ref{app:ellipse} gives an upper bound $F$ for $\norm{B}_{\HS}^2$.
 Choose $\beta_0\geq0$ such that $F-\mu^2\leq\beta_0^2$ and
 $\mu>\beta_0$, checking both inequalities with outward bounds.
 Then $\sigma_2(B)\leq\beta_0$, and \eqref{eq:temple} applies.
 
-The following refinements sharpen the sampled singular-value interval. First,
-$\norm{H_Bq}^2=\mu^2+R_B$ implies $s\geq\sqrt{\mu^2+R_B}$.
-Second, a small exact section bounds some of the remaining squared
-singular values. Choose $1\leq k_0\leq h_0\leq n_0$, let
-$C=(a(j,k))_{j,k\leq h_0}$, and let $Q$ be an $h_0$-by-$k_0$
-trial matrix whose entries are exact dyadic numbers. Set
+The Collatz--Wielandt upper ratio bound~\cite{wielandt} gives, for positive
+trial vectors,
 \[
- e_Q=\norm{Q^TQ-I}_{\HS},\qquad
- t_i=\lambda_i((CQ)^TCQ),\quad t_1\geq\cdots\geq t_{k_0}.
+ u_{\rm rat}=\left(
+ \max_i\frac{(B\widehat y)_i}{\widehat x_i}
+ \max_i\frac{(B^T\widehat x)_i}{\widehat y_i}\right)^{1/2}.
 \]
-Compression and $\norm Q^2\leq1+e_Q$ give
-$\sigma_i(B)^2\geq\sigma_i(C)^2\geq t_i/(1+e_Q)$. Thus
-\begin{equation}\label{eq:mass}
- m_\perp=\sum_{i=3}^{k_0}\frac{t_i}{1+e_Q}
- \quad\hbox{is a lower bound for }\sum_{i\geq3}\sigma_i(B)^2.
-\end{equation}
-An empty sum is zero.
-If $\mu\leq l\leq s$ is known, for example $l=\sqrt{\mu^2+R_B}$, we may use
-$\beta=(F-l^2-m_\perp)^{1/2}$ as an upper bound for $\sigma_2(B)$.
-Then $0\leq\beta\leq\beta_0<\mu$.
-
-A further lower bound must account for the eigenvalue $-s$ of $H_B$.
-In real singular bases write $a_i=\ip{\widehat x}{x_i}$ and
-$b_i=\ip{\widehat y}{y_i}$. The weight of $q$ at $-s$ is
-$w_-=(a_1-b_1)^2/4$. Put $\eta=R_B/(\mu-\beta)^2<1$.
-Equation~\eqref{eq:angle} implies
-$(a_1+b_1)^2\geq4(1-\eta)$, while separate normalization gives
+Indeed, if the two maxima are $a_0,b_0$, then
+$B^TB\widehat y\leq a_0b_0\widehat y$; taking its inner product with
+the positive leading eigenvector of $B^TB$ gives $s^2\leq a_0b_0$.
+We retain the upper bound
 \[
- |a_1^2-b_1^2|\leq\sum_{i\geq2}(a_i^2+b_i^2)\leq2\eta.
+ u_*=\min\left\{u_{\rm rat},\ \mu+\frac{R_B}{\mu-\beta_0}\right\}.
 \]
-It follows that $w_-\leq\eta^2/[4(1-\eta)]$.
-All spectral values other than $s$ and $-s$ lie in $[-\beta,\beta]$.
-Taking the expectation of $(s-H_B)(H_B+\beta)$ therefore yields
-\begin{equation}\label{eq:balanced}
- s\geq \mu+\frac{R_B-2u^2w_-}{\mu+\beta},
- \qquad u\geq s.
-\end{equation}
-Intersect this bound with $s\geq\sqrt{\mu^2+R_B}$ and the upper bound
-\eqref{eq:temple}. Denote the resulting interval by $[l_B,u_B]$.
 
-We will also need the weighted sums
+\input{compression.tex}
+\input{laplace-resolvent.tex}
+
+Define the weighted sums
 \begin{equation}\label{eq:weighted-sums}
  S_x=\sum_i\sqrt{w_i}x_i,\qquad S_y=\sum_i\sqrt{w_i}y_i.
 \end{equation}
-If $l_0$ is a lower endpoint for the trial Rayleigh value $\mu$, then
+If $l_0$ is a lower endpoint for the trial Rayleigh quotient $\mu$, then
 each trial half differs from its exact singular vector by at most
 $2\sqrt{R_B}/(l_0-\beta_0)$, provided $l_0>\beta_0$.
 Hence each weighted trial sum has error at most
@@ -255,15 +233,21 @@ Write $s_N=\norm{A_N}$. Define
  V_{ji}=a(c_i,j)\sqrt{w_i},\qquad 1\leq j\leq N.
 \]
 Applying the sampled singular vectors to the kernel at integer arguments
-gives $Uy$ and $Vx$. We use their combined Rayleigh quotient to compare
-$s$ with $s_N$. Form the vector $z=(Uy,Vx)/\sqrt2$. With
+gives $Uy$ and $Vx$, which, after division by $s$, are their Nystr\"om
+extensions evaluated at the integers.
+Sloan's iterated Galerkin method~\cite{sloan} similarly improves a discrete
+eigenelement by reapplying the operator. Allouch and Tahrichi
+\cite[\S\S2, 5]{allouch} analyze modified Nystr\"om operators and their
+iterated eigenspaces. We evaluate the combined Rayleigh quotient of
+$Uy$ and $Vx$ and bound its single and double quadrature errors.
+Form the vector $z=(Uy,Vx)/\sqrt2$. With
 $\mathcal H_N=\left(\begin{smallmatrix}0&A_N\\A_N^T&0\end{smallmatrix}\right)$,
 put
 \[
  d=\norm z^2,\quad g=d-s^2,\quad
  r_{\mathrm{lift}}=\mathcal H_Nz-sz.
 \]
-The following identity gives the Rayleigh value of $z/\sqrt d$:
+The following identity gives the Rayleigh quotient of $z/\sqrt d$:
 \begin{equation}\label{eq:rayleigh-lift}
  \frac{\ip z{\mathcal H_Nz}}d=s+\frac{sg}{s^2+g}+\frac{\omega}{s^2+g},
 \end{equation}
@@ -291,9 +275,33 @@ cell define the positive scalar errors
  E_{r,a}=(I_a-G_a)(t-\tfrac12)^{-r},\quad r>0,
  \qquad \tau_a=\frac{p_a+2}{2a-1}.
 \end{equation}
-The verifier evaluates $E_{2,a}$ and $E_{4,a}$. The integer sum is a
-difference of Hurwitz zeta values. Subtracting the
-enclosed Gaussian sum gives an interval for $E_{r,a}$.
+The verifier evaluates $E_{2,a}$, $E_{4,a}$, and $E_{6,a}$ through a
+finite Jacobi continued fraction. In the coordinate $u=(t-1/2)/a$,
+the $p_a\times p_a$ Jacobi matrix $J_a$ for normalized counting measure
+has constant diagonal $d_a=(3a-2)/(2a)$ and squared off-diagonal entries
+\[
+ b_k^2=\frac{k^2(a^2-k^2)}{4a^2(4k^2-1)},\qquad 1\leq k<p_a.
+\]
+These follow by rescaling \eqref{eq:hahn}. The Gaussian nodes are its
+eigenvalues, and the weights divided by $a$ are the squared first
+components of its normalized eigenvectors
+\cite[\S2, (2.6)]{golub-welsch}. Thus
+\begin{equation}\label{eq:jacobi-scalar}
+ F_a(z)=e_1^T(J_a+zI)^{-1}e_1
+ =\sum_{i\text{ in cell }a}\frac{w_i/a}{(c_i-1/2)/a+z}.
+\end{equation}
+Successive Schur complements evaluate this function by
+$F_{p_a}(z)=(d_a+z)^{-1}$ and
+$F_k(z)=(d_a+z-b_k^2F_{k+1}(z))^{-1}$, with $F_a=F_1$.
+For even $r$, its coefficient of $z^{r-1}$ is
+$-a^{r-1}G_a(t-1/2)^{-r}$. The integer sum is
+\[
+ I_a(t-\tfrac12)^{-r}
+ =\zeta(r,a-\tfrac12)-\zeta(r,2a-\tfrac12).
+\]
+Series arithmetic through degree 5, followed by this subtraction,
+encloses all three scaled errors $a^{r-1}E_{r,a}$ without computing
+the Gaussian nodes.
 Positivity follows from the Gaussian Hermite remainder. If subtraction
 gives a negative lower endpoint, it may therefore be replaced by zero.
 
@@ -305,7 +313,6 @@ $\Phi_a(t)$ satisfying
 \]
 such that
 \begin{align}
- |(I_a-G_a)a(t,\cdot)|&\leq2E_{2,a}\Phi_a(t),\label{eq:single}\\
  |(I_a-G_a)[a(t,\cdot)a(u,\cdot)]|
    &\leq4E_{4,a}\Phi_a(t)\Phi_a(u).\label{eq:product}
 \end{align}
@@ -333,7 +340,7 @@ For the other reciprocal factors use
 $|z+\alpha|^{-1}\leq(z-1/2)^{-1}$. At even order $n=2p_a$ the
 comparison divided difference of $(z-1/2)^{-r}$ is positive.
 Hermite interpolation at the repeated Gaussian nodes and subsequent
-summation prove the two error bounds, with
+summation prove the product error bound, with
 \[
  \Phi_a^{\rm f}(t)=\frac{(b-1/2)^2}{(b+t-3/2)^2},\qquad
  \Phi_a^{\rm t}(t)=
@@ -374,119 +381,7 @@ $4E_{4,a}S_x\Phi_a(j)$ in the other. Apply the last assertion of
 Lemma~\ref{lem:scalar}, sum the norms over cells, and average the two
 squared half norms. This proves the second bound.
 
-\subsection{A signed bound for the Gram error}
-
-For a positive sampled vector $v$ and $\gamma\geq0$, define
-\[
- C_v(\gamma)=\sum_i\sqrt{w_i}v_i\min\{\gamma c_i,1\}.
-\]
-The contribution of one active cell is
-\[
- g_a=\frac12(I_a-G_a)\left[
- \left(\sum_i\sqrt{w_i}y_i a(t,c_i)\right)^2+
- \left(\sum_i\sqrt{w_i}x_i a(c_i,t)\right)^2\right].
-\]
-Then $g=\sum_ag_a$, and
-\begin{align}
- g_a&\geq
- \max\left\{
-  \left[2(S_x^2+S_y^2)-4S_y C_y(2\tau_a)
-              -8S_x C_x(4\tau_a/3)\right]E_{4,a},
-  -2S_x^2E_{4,a}\right\},\label{eq:g-lower}\\
- g_a&\leq2(S_x^2+\theta_aS_y^2)E_{4,a},\qquad
- \theta_a=\left(\frac{2a-3/2}{2a-1}\right)^{2p_a+4}.
- \label{eq:g-upper}
-\end{align}
-Evaluate these inequalities with enclosures of both endpoints of
-$S_x$ and $S_y$.
-
-Relative to $h=t-1/2$, the
-two shifts in $a(t,k)$ are $k\pm\sqrt{8k-7}/2$; they are real,
-nonnegative, and sum to $2k$. The shifts in $a(k,t)$ are
-$k-1\pm i\sqrt{8k-1}/2$, with nonnegative real parts and moduli at most
-$4k/3$. For any four shifts, the telescoping identity is
-\[
- \prod_{\nu=1}^4(h+\delta_\nu)^{-1}-h^{-4}
- =-\sum_{\nu=1}^4
- \frac{\delta_\nu}{h(h+\delta_\nu)}
- \prod_{\mu<\nu}(h+\delta_\mu)^{-1}\prod_{\mu>\nu}h^{-1}.
-\]
-The divided-difference comparison bounds the quadrature error of the
-five reciprocal factors in each summand by $E_{5,a}$.
-The sum of the real shifts is $2(k+l)$; the sum of the complex moduli
-is at most $8(k+l)/3$. Including the kernel factor 4 gives
-\begin{align*}
- 0&\leq (I_a-G_a)[a(t,k)a(t,l)]\leq4E_{4,a},\\
- |(I_a-G_a)[a(k,t)a(l,t)]|&\leq4E_{4,a},\\
- |(I_a-G_a)[a(t,k)a(t,l)]-4E_{4,a}|
-       &\leq8(k+l)E_{5,a},\\
- |(I_a-G_a)[a(k,t)a(l,t)]-4E_{4,a}|
-       &\leq(32/3)(k+l)E_{5,a}.
-\end{align*}
-The ratio of the $2p_a$-th derivatives of $h^{-5}$ and $h^{-4}$ is
-$(2p_a+4)/(4h)\leq\tau_a$. The Gaussian remainder integrates this
-derivative against a nonnegative kernel, so
-$E_{5,a}\leq\tau_a E_{4,a}$.
-Both differences from $4E_{4,a}$ are nonpositive; their magnitudes are
-also bounded by $4E_{4,a}$ and $8E_{4,a}$, respectively. Use
-$\min\{u+v,1\}\leq\min\{u,1\}+\min\{v,1\}$ and contract against
-the positive vectors to obtain \eqref{eq:g-lower}.
-
-For \eqref{eq:g-upper}, every sampled node is either 1 or at least 2.
-Thus all four shifts in $a(t,k)a(t,l)/4$, relative to $h=t-1/2$, are
-at least $1/2$. Its $2p_a$-th derivative is bounded by that of $t^{-4}$.
-The ratio of the latter derivative to that of $(t-1/2)^{-4}$ is at most
-$\theta_a$, so the positive Peano remainder gives \eqref{eq:g-upper}.
-
-The quantities $C_v$ can be bounded without the full singular vectors.
-Monotonicity in the other argument and
-$1-1/t+2/t^2\geq7/8$ give
-\begin{equation}\label{eq:pointwise}
- x_i\leq K_x\frac{\sqrt{w_i}}{c_i^2},\quad
- y_i\leq K_y\frac{\sqrt{w_i}}{c_i^2},\qquad
- K_x=\frac{2S_y}{s},\quad K_y=\frac{16S_x}{7s}.
-\end{equation}
-Treat each retained integer as a singleton cell. An admissible boundary
-$h$ lies in
-\[
- \{0,\ldots,n_0\}\ \cup\ \{2^{r+1}-1:r_0\leq r<e\}.
-\]
-Gaussian domination of $1/t$ and $1/t^2$ gives
-\begin{equation}\label{eq:capped}
- C_v(\gamma)\leq\min\{S_v,K_v[\gamma H_h+\zeta(2,h+1)]\},
- \quad H_h=\sum_{j=1}^h\frac1j.
-\end{equation}
-For fixed $\gamma>0$, the expression in brackets decreases until
-$h$ passes $1/\gamma$ and then increases: its increment from $h$ to $h+1$
-is $\gamma/(h+1)-(h+1)^{-2}$. It is therefore enough to consider
-the cell boundaries on either side of this point, or the endpoint when
-$1/\gamma$ lies outside the available range.
-
-The section of order $h_0$ gives a sharper estimate. Let $x_0,y_0$ be
-positive unit trial vectors for $C$, and put
-\[
- \mu_0=x_0^TCy_0,\qquad
- R_C=\frac{\norm{Cy_0-\mu_0x_0}^2+\norm{C^Tx_0-\mu_0y_0}^2}{2}.
-\]
-Extend the vectors by zero. Their squared dilation residual for $B$ is
-bounded by $R_C$ plus
-\[
- \frac{(2\sum_j y_{0j})^2+(16\sum_j x_{0j}/7)^2}{2}\zeta(4,h_0+1).
-\]
-Call this upper bound $R_0$ and require $\mu_0>\beta_0$.
-Equation~\eqref{eq:angle} bounds the error
-of each half by $d_0=2\sqrt{R_0}/(\mu_0-\beta_0)$.
-For any integer $0\leq m\leq h_0$, put $\chi_j=\min\{\gamma j,1\}$ and
-$D_m=(\sum_{j=1}^m \chi_j^2)^{1/2}$. Use $v_0=x_0$ for $C_x$ and
-$v_0=y_0$ for $C_y$. The first $m$ terms of $C_v$ are at
-most
-\[
- \min\{D_m,\ \sum_{j=1}^m \chi_jv_{0j}+d_0D_m\}.
-\]
-Add $K_v[\gamma(H_h-H_m)+\zeta(2,h+1)]$ for the rest, where $h\geq m$
-is a cell boundary. For each chosen $m$, minimize over admissible $h\geq m$
-using the boundaries nearest $1/\gamma$ and the appropriate endpoint
-when it lies outside this range.
+\input{gram-correction.tex}
 
 \subsection{The two-variable quadrature error and the finite norm}
 
@@ -522,13 +417,28 @@ $|a_n|\leq2M\rho^{-n}$ for a function bounded by $M$ on the ellipse
 \cite[Theorem~8.1]{atap}; applying its contour proof twice gives the
 tensor bound $4M\rho^{-n-m}$.
 
-Enclose the right side of \eqref{eq:rayleigh-lift} using
-$s\in[l_B,u_B]$, $g=\sum_ag_a$, and $|\omega|\leq\mathcal M$.
-Call the resulting interval $[l_R,u_R]$, and let $d_->0$ be a lower
-bound for $s^2+g$. Since $s_N\geq l_R$, equation~\eqref{eq:HS} bounds
+Let $[g_-,g_+]$ enclose $g=\sum_ag_a$. The calculation below has
+$g_-\geq0$. For $s>0$ and $g\geq0$, define
+\[
+ f_\pm(s,g)=s+\frac{sg\pm\mathcal M}{s^2+g}.
+\]
+If $\mathcal M\leq l_B^3/2$, these functions increase in both
+variables on $[l_B,u_B]\times[g_-,g_+]$. Indeed,
+\[
+ \frac{\partial f_\pm}{\partial g}
+ =\frac{s^3\mp\mathcal M}{(s^2+g)^2},\qquad
+ \frac{\partial f_\pm}{\partial s}
+ =\frac{s^4+s^2g+2g^2\mp2s\mathcal M}{(s^2+g)^2}.
+\]
+Consequently the lifted Rayleigh quotient lies in
+\[
+ l_R=f_-(l_B,g_-),\qquad u_R=f_+(u_B,g_+).
+\]
+The value $d_-=l_B^2+g_->0$ bounds its squared normalization below.
+Since $s_N\geq l_R$, equation~\eqref{eq:HS} bounds
 its second singular value by $\beta_N=\sqrt{\zeta(2)-l_R^2}$.
 Require $l_R>\beta_N$.
-Centering the normalized residual at its Rayleigh value can only decrease
+Centering the normalized residual at its Rayleigh quotient can only decrease
 its norm. Equations~\eqref{eq:temple} and~\eqref{eq:lift-residual} give
 \begin{equation}\label{eq:finite}
  l_R\leq s_N\leq
@@ -558,7 +468,7 @@ by extending them by zero.
 Suppose $N\geq8$ and
 \[
  \epsilon^2=\frac{2}{N(N+1)},\qquad
- b=\sqrt{\zeta(2)-s_N^2}+\epsilon<s_N.
+ b=\sqrt{\zeta(2)-s_N^2}+\epsilon.
 \]
 Then, for $\lambda=T$,
 \begin{align}
@@ -578,6 +488,10 @@ $N(N+1)/2$. Summing reciprocals squared shows
 $\norm{H-\mathcal H_N}\leq\norm{A-A_N}_{\HS}\leq\epsilon$.
 Let $Q=I-qq^T$ and $K=QHQ$ on $q^\perp$. The largest spectral value
 of $Q\mathcal H_NQ$ is at most $\sqrt{\zeta(2)-s_N^2}$, whence $K\leq bI$.
+Since $s_N\geq1$ and $\epsilon\leq1/6$,
+\[
+ s_N-b\geq1-\sqrt{\zeta(2)-1}-1/6>0.
+\]
 The leading eigenvalue of $H$ exceeds $s_N$, since $r\ne0$.
 Thus $\lambda>s_N>b$, and $\lambda-K$ is positive and invertible.
 The Schur complement gives
@@ -654,6 +568,7 @@ the error after $2/(j+k)^2+2d/(j+k)^4$ is at most $36/(j+k)^4$.
 Comparison of the second term with $2/j^3$ or $6/j^3$ adds at most
 $18k/j^4$ or $30k/j^4$.
 
+Write $H_j=\sum_{k=1}^j k^{-1}$.
 The singular equations and the first entry bound also show, for $1\leq j\leq N$,
 \begin{align*}
  |u_j-c_uj^{-2}|&\leq
@@ -739,8 +654,23 @@ $24s_us_vJ_*/N^5$. Using $a(j,k)\leq4/(j+k)^2$ for $j,k>N$, the two
 linear residual terms and their product give the terms with coefficients
 48 and 144. Intersect the enclosures of $R,J$ with
 $[0,\infty)$ and substitute them in Proposition~\ref{prop:tail}.
-Together with \eqref{eq:finite}, these bounds give an interval for $T$,
-provided the stated positivity and spectral-gap conditions hold.
+For an explicit final enclosure, write $s_N\in[l_N,u_N]$,
+$R\in[R_-,R_+]$, and $J\in[J_-,J_+]$. Put
+\[
+ b_+=\sqrt{\zeta(2)-l_N^2}+\epsilon,\qquad d_0=l_N-b_+>0,
+\]
+\[
+ D_+=\frac{R_+}{d_0}\left(\frac{R_+}{l_N^2}
+                         +\frac{2J_+}{l_N^3}\right),\qquad
+ E_+=\frac{\epsilon^2R_+}{l_N^2d_0}.
+\]
+Proposition~\ref{prop:tail} gives
+\begin{equation}\label{eq:final-enclosure}
+ \max\left\{l_N,\ l_N+\frac{R_-}{u_N}+\frac{J_-}{u_N^2}-D_+\right\}
+ \leq T\leq u_N+\frac{R_+}{l_N}+\frac{J_+}{l_N^2}+E_+.
+\end{equation}
+The endpoints in Theorem~\ref{thm:result} are outward decimal roundings
+of this enclosure.
 
 \section{Choosing the parameters}\label{sec:parameters}
 
@@ -779,7 +709,7 @@ the prefix would absorb every active cell. For the new discretization,
 evaluate $C$ with a certified lower bound $l_0$ for its trial Rayleigh
 value. The orders decrease by approximately
 \[
- \kappa=\frac{3\log2}{2\log\rho}
+ \frac{3\log2}{2\log\rho}
 \]
 per doubling of $a$. This allocation concerns the absolute Gram bound.
 The signed estimate in Section~\ref{sec:gram} can give a narrower interval
@@ -803,18 +733,10 @@ With exact finite-vector data, the uncomputed terms in
 \begin{equation}\label{eq:tail-order}
  O\bigl((\log N)^2N^{-5}\bigr).
 \end{equation}
-The constants can be chosen uniformly for $N\geq8$: $s_N\geq1$ and
-$\epsilon\leq1/6$ give
-$s_N-b\geq1-\sqrt{\zeta(2)-1}-1/6>0$.
-The uncorrected finite-section error is of order $N^{-3}$.
-For its lower bound, $a(j,k),a(k,j)\geq1/(2j^2)$ when $j>N$ and
-$k\leq N$, and $s_u,s_v\geq1$. Hence
-$R\geq\zeta(4,N+1)/4\geq1/[12(N+1)^3]$, and
-\eqref{eq:resolvent} gives
-$T-s_N\geq1/[12\sqrt{\zeta(2)}(N+1)^3]$.
-The correction reduces the leading sufficient truncation exponent
-for error $10^{-d_{\rm dec}}$ from
-$e\simeq d_{\rm dec}/(3\log_{10}2)$ to
+The constants can be chosen uniformly for $N\geq8$, by the lower
+bound for $s_N-b$ in the proof of Proposition~\ref{prop:tail}.
+For error $10^{-d_{\rm dec}}$, the leading sufficient truncation
+exponent is therefore
 \begin{equation}\label{eq:exponent-choice}
  e=\frac{d_{\rm dec}}{5\log_{10}2}+O(\log d_{\rm dec}).
 \end{equation}
@@ -822,24 +744,34 @@ The explicit remainders determine the additive allowance.
 Errors in the transported vector sums and moments contribute separately.
 Their radii contain factors $N^{1/2}$ and $N^{3/2}$, respectively, but
 the corresponding coefficients in \eqref{eq:R} are of orders $N^{-3}$
-and $N^{-4}$. Each transported-data error contributes its radius
-multiplied by the corresponding coefficient in \eqref{eq:R}.
+and $N^{-4}$.
+At the fixed shift $\xi$, the error caused by replacing $C$ with
+$C_0$ is bounded in absolute value by
+\[
+ 2\delta_{\mathrm{app}}\sqrt{\nu_L\nu_R}
+ +\frac{\delta_{\mathrm{app}}^2(\nu_L+\nu_R)}{\xi-\kappa}.
+\]
+The shift and nonlinear terms $e_{\mathrm{shift}}$ and
+$e_{\mathrm{nl}}$ in \eqref{eq:lap-resolvent-errors}, and the
+arithmetic enclosures of $\mu$ and the small linear system, also
+contribute to the final interval.
+If $\xi-\kappa-\delta_{\mathrm{app}}$ stays bounded below by a positive constant,
+both $\nu$ terms are $O(R_B)$.
+Thus reducing the trial residual or the Laplace approximation error
+can sharpen the sampled bound. The mesh and truncation indices control
+$\delta_{\mathrm{app}}$ through the four explicit estimates in
+Section~\ref{sec:laplace-resolvent}; the finite solve must be enclosed
+accurately enough that its radius is below the target width.
 
-The sampled singular-value bounds have width of order $R_B$ when the
-spectral gap is bounded below. This calls for a trial residual of order
-$10^{-d_{\rm dec}/2}$, together with a Rayleigh-value enclosure of width
-at most the desired final error. The far expansions have remainders
-proportional to $(p_{\rm far}+1)4^{-p_{\rm far}}$, with the explicit
-cell and vector factors in Appendix~\ref{app:products}. If the logarithms
-of these factors are $O(d_{\rm dec})$, an order
-$p_{\rm far}=O(d_{\rm dec})$ suffices for a remainder of order
-$10^{-d_{\rm dec}}$. The explicit remainder bounds are evaluated for
-each chosen instance. The working precision $b_{\rm work}$ must
-also cover cancellation in polynomial evaluation and in the scalar
-quadrature errors. For example, the implemented root brackets start
-with radius $2^{-b_{\rm work}+2p_a+32}$.
-The enclosed products and sign checks determine whether the chosen
-precision suffices.
+The far expansions in Appendix~\ref{app:products} have remainders
+proportional to $(p_{\rm far}+1)6^{-p_{\rm far}}$, with the stated
+cell and vector factors. If the logarithms of these factors are
+$O(d_{\rm dec})$, an order $p_{\rm far}=O(d_{\rm dec})$ suffices
+for error $10^{-d_{\rm dec}}$.
+Working precision must also cover cancellation in polynomial evaluation
+and in the scalar quadrature errors. The implemented root brackets
+start with radius $2^{-b_{\rm work}+2p_a+32}$; the final sign checks
+and product enclosures determine whether the precision suffices.
 
 \subsection{Operation counts and storage}
 
@@ -850,18 +782,21 @@ When the required orders are $O(d_{\rm dec})$, a compatible exact prefix
 has $n_0=O(d_{\rm dec})$: choose its endpoint on the corresponding
 dyadic scale, with $r_0=\log_2d_{\rm dec}+O(1)$.
 Only the logarithm of the integer-section size enters this count.
-The small section has separate parameters $h_0,k_0$.
-Given a trial matrix $Q$, its products and compressed eigensystem cost
-$O(h_0^2k_0+h_0k_0^2+k_0^3)$ arithmetic operations;
-larger trial spaces and sections can improve the spectral-mass and
-capped-sum bounds. The present implementation proposes $Q$ by a dense
-singular-value decomposition, with $O(h_0^3)$ binary64 cost.
+A compression with $m$ row and column coordinates and a $k$-column
+trial matrix requires $O(m^2k+mk^2+k^3)$ arithmetic operations once
+its entries are enclosed. The present implementation proposes the trial
+matrix by a dense singular-value decomposition, with $O(m^3)$
+binary64 cost. The compression dimension, the trial rank, and the
+number of retained trial-vector coordinates are independent parameters.
 
 In the present rule constructor, a recurrence of length $p_a$ is
-evaluated at each of $p_a$ roots. Staged Newton refinement and the
-final sign checks take
-$O(p_a^2\log b_{\rm work})$ operations at precisions up to $b_{\rm work}$ on a
-successful run. The initial guesses are computed with a dense symmetric
+evaluated at each of $p_a$ roots. Each Newton sweep and each full
+sign check costs $O(p_a^2)$ operations. With
+$O(\log b_{\rm work})$ precision stages and a bounded number of
+sweeps per stage, refinement and sign checks cost
+$O(p_a^2\log b_{\rm work})$ operations at precisions up to
+$b_{\rm work}$.
+The initial guesses are computed with a dense symmetric
 eigensolver on the tridiagonal Jacobi matrix, costing $O(p_a^3)$
 binary64 operations per cell. Weight evaluation costs another
 $O(p_a^2)$ operations at working precision.
@@ -882,14 +817,25 @@ for one matrix product, including the two far expansions.
 The linear moment accumulation is covered by this bound.
 The polynomial operations used by the verifier are described in
 the FLINT documentation~\cite{flintpoly}.
-In the present Lanczos proposal, $k_{\rm it}$ steps use $2k_{\rm it}+1$
+For the Lanczos procedure used to generate the saved trial,
+$k_{\rm it}$ steps use $2k_{\rm it}+1$
 matrix products at proposal precision. Repeated orthogonalization adds
 $O(k_{\rm it}^2n)$ scalar operations, followed by a projected eigensystem
 of order $k_{\rm it}$ and $O(k_{\rm it}n)$ reconstruction work.
-Verification uses two further products at the final precision.
-The scalar quadrature stage separately reconstructs the rules,
-evaluates two reciprocal-power sums per cell, and uses four
-Hurwitz-zeta evaluations per cell.
+The public verifier starts from the saved exact trial and uses two
+products at the final precision.
+The scalar quadrature stage evaluates the Jacobi continued fraction
+\eqref{eq:jacobi-scalar} through degree 5 and uses six Hurwitz-zeta
+evaluations per cell. For the fixed powers 2, 4, and 6, its series
+arithmetic costs $O(p_a)$ operations per cell. Through degree $r_{\max}-1$,
+ordinary series arithmetic costs $O(p_a r_{\max}^2)$ operations.
+
+A Laplace approximation with $k_{\rm L}=M+L+1$ terms requires
+inner products of the Laplace columns and a solve of order $2k_{\rm L}$. If
+$F_{\rm L}$ denotes the total number of retained entries in these columns,
+forming their Gram matrices costs at most $O(k_{\rm L}F_{\rm L})$
+operations, and the solve costs $O(k_{\rm L}^3)$. These operations
+use the precision of the small interval calculation.
 
 A full-precision vector needs about $nb_{\rm work}$ bits for its
 midpoint mantissas. Polynomial trees use
@@ -902,7 +848,8 @@ Increasing the worker count therefore changes both the elapsed time
 and the memory requirement.
 
 Under $e,m_*,b_{\rm work}=O(d_{\rm dec})$, vector mantissa storage is
-$O(d_{\rm dec}^3)$ bits. Summing the rule-construction counts gives
+$O(d_{\rm dec}^3)$ bits. Under the refinement assumptions above, summing the rule-construction
+counts gives
 $O(\sum_a p_a^2\log b_{\rm work})$ operations at precisions up to
 $b_{\rm work}$ and $O(\sum_a p_a^3)$ binary64 operations for the dense
 node proposals. With $O(d_{\rm dec})$ cells of order $O(d_{\rm dec})$,
@@ -910,66 +857,85 @@ these bounds are $O(d_{\rm dec}^3\log b_{\rm work})$ and
 $O(d_{\rm dec}^4)$, respectively. The cost of each multiple-precision
 operation must also be included.
 
-\section{The 762-place calculation}
+\section{The 870-place calculation}
 \label{sec:computation}
 
-The supplied verifier specializes the estimates above with
+The discretization uses
 \[
- e=520,\qquad r_0=9,\qquad
- p_{2^r}=500-\left\lfloor\frac{59(r-7)}{100}\right\rfloor,
- \quad 9\leq r\leq519.
+ e=680,\qquad r_0=10,\qquad
+ p_{2^r}=660-\left\lfloor\frac{78(r-7)}{100}\right\rfloor,
+ \quad 10\leq r\leq679.
 \]
-Thus $N=2^{520}-1$, the first 511 integers are exact, and the 511 active
-cells have orders from 198 to 499. Equation~\ref{eq:node-count}
-gives $n=178781$. The ellipse parameter is $\rho=1161/200$;
-the order decrement $59/100$ approximates $\kappa=0.59118\ldots$
-in \eqref{eq:order-choice}.
-The small section uses $h_0=128$, $k_0=8$, and 160-bit interval
-arithmetic. In the capped-sum estimate, the tested head lengths are
-$m=0,1,2,4,8,16,32,64,128$, with adjacent admissible cell boundaries
-near $1/\gamma$.
-The coarse spectral bound is $\beta_0=1/5$.
-The calculation verifies the required positivity and gap conditions,
-including $F-\mu^2<1/25$, $\mu>1/5$, and $\mu_0>1/5$.
-The small section gives
+Thus $N=2^{680}-1$, the first 1,023 integers are exact nodes, and
+there are 670 active cells, with orders from 658 down to 136.
+Equation~\eqref{eq:node-count} gives $n=267173$.
+The analytic transport estimates use $\rho=1161/200$ and
+$\beta_0=1/5$.
+The compression has 519 coordinates: the first 511 singleton
+coordinates and eight normalized averages over the dyadic cells
+starting at $512,1024,\ldots,65536$. Its trial matrix has 16 columns.
+The auxiliary Gaussian rules have order 16. With
+$l$ equal to the lower endpoint of $\mu$, it gives
+$\beta<0.142487952162$.
+The exact trial matrix and auxiliary rules are in
+\texttt{certificate/compression.json}.
+
+The Laplace approximation uses
 \[
- m_\perp>0.0009364105350643,\qquad
- \beta<0.142655054870781.
+ h=2/5,\quad M=40,\quad L=8,\quad
+ \gamma=3/20,\quad d=149/100.
 \]
+There are 49 terms. The strip estimate sums 1,023 individual
+coordinates before applying the tangent bound from $J=1024$ onward.
+The negative-index estimate uses $\varepsilon=288/1048576$ and
+$K=64$. The four operator-error contributions satisfy
+\begin{align*}
+ \delta_{\mathrm{strip}}&<6.908133\cdot10^{-9},&
+ \delta_-&<8.012231\cdot10^{-8},\\
+ \delta_+&<5.640933\cdot10^{-15},&
+ \delta_{\mathrm{cut}}&<6.087384\cdot10^{-20}.
+\end{align*}
+Their full interval sum gives
+$\delta_{\mathrm{app}}<8.70304480975\cdot10^{-8}$.
+The positive vector used in \eqref{eq:lap-cauchy-ratios} and the
+column cutoffs are supplied with the resolvent inputs.
+The residual scale in the small system is $\alpha=2^{-1426}$, and
+its exact shift is
+\[
+ \xi=\frac{
+ 73772538405909641761574433319504103052238386202356115753712293790811912807911
+ }{2^{255}}.
+\]
+The compression satisfies $\kappa<0.142487952162$; both
+$\mu-\kappa$ and $\xi-\kappa$ exceed $1.131736200659$.
+The enclosure of $\phi_0$ has radius below $3.158\cdot10^{-940}$
+and lies in $(1.3564,1.3565)\cdot10^{-859}$. The two squared norms
+and the error allowances satisfy
+\begin{align*}
+ \nu_L&<2.997\cdot10^{-870},&
+ \nu_R&<1.065\cdot10^{-859},\\
+ e_1&<9.831309867752023\cdot10^{-872},&
+ e_2&<7.124568594195790\cdot10^{-874},\\
+ e_{\mathrm{shift}}&<8.317\cdot10^{-938},&
+ e_{\mathrm{nl}}&<2.061\cdot10^{-1718}.
+\end{align*}
+In particular, $2e_1+e_2<1.973386542144601\cdot10^{-871}$.
+The full intervals used in \eqref{eq:lap-resolvent-enclosure} are
+included in \texttt{certificate/resolvent.json}.
+The column cutoff tolerance is $\tau_f=2^{-64}$. The cutoffs retain
+279,474 entries in each orientation,
+covering 14,037 sampled nodes. The Gram correction uses the first
+1,023 coordinates of the normalized full trial pair.
+All positivity, monotonicity, and spectral-gap conditions in the
+preceding estimates are checked with outward arithmetic.
 
-The numerical inputs are in \texttt{certificate/}.
-The file \texttt{witness.json} identifies the compressed files containing
-the saved trial pair;
-\texttt{sampled.json} records the cell specification and enclosed products.
-The scalar quadrature errors and the final interval calculation are in
-\texttt{scalars.json} and \texttt{final.json}.
-
-The supplied environment pins Python 3.14, python-flint 0.9.0, and
-NumPy 2.5.1.
-NumPy proposes the small-section trial data; their stored floating-point
-values are then treated as exact dyadic numbers and checked with Arb.
-The verifier evaluates the large trial pair's residual and uses the
-resulting bounds to enclose $s$.
-
-The sampled run used 32 worker processes, with one FLINT thread per
-process. It constructed the Gaussian rules and the data used for matrix
-products at 7,168 bits. The trial pair used 17 Lanczos steps at 4,608 bits with
-$p_{\rm far}=750$; the final two products used 7,168 bits with
-$p_{\rm far}=1300$. The scalar Gaussian errors were computed at
-4,256 bits. The final scalar calculation
-was performed at 8,192 bits and repeated at 4,608 bits; both runs gave
-the same terminating rational endpoints. Table~\ref{tab:errors} records
-coarse outward bounds on several intermediate quantities. The full
-intervals are in the supplement.
-
-The sampled calculation, including interpolation of a smaller trial pair,
-took 11,253.45 seconds. Constructing the rules and product data took
-1,255.68 seconds, including 337.50 seconds for the Gaussian rules.
-The scalar quadrature calculation took 473.72 seconds with 16 workers.
-These elapsed times are recorded in the corresponding certificate files.
-Peak resident memory was 23.80~GiB for the parent and 23.47~GiB for the
-largest child. Aggregate memory was not recorded. The originating CPU
-model, native FLINT version, and BLAS backend were also not recorded.
+The environment pins Python 3.14, python-flint 0.9.0, and NumPy 2.5.1.
+Floating-point proposals are stored as exact dyadic numbers and then
+checked with Arb. The final sampled products used 6,656 bits and
+$p_{\rm far}=1330$. The trial products used 5,120 bits and $p_{\rm far}=720$.
+The inner products of the Laplace columns used 256 bits; the retained trial-vector
+coordinates used 1,280 bits. The cell Gram calculations used
+1,024 bits and the final endpoint arithmetic used 8,192 bits.
 
 \begin{table}[ht]
 \centering
@@ -977,44 +943,59 @@ model, native FLINT version, and BLAS backend were also not recorded.
 \toprule
 Quantity & Bound or enclosure\\
 \midrule
-Sampled squared residual $R_B$ & $<7.419\cdot10^{-763}$\\
-Squared-norm difference $g$ & $(9.75,9.85)\cdot10^{-762}$\\
-Bound $\mathcal M$ for $|\omega|$ & $<4.203\cdot10^{-1172}$\\
-Bound $\mathcal R$ for $\norm{r_{\mathrm{lift}}}^2$ & $<5.643\cdot10^{-1372}$\\
-Finite first-moment error, each vector & $<5.888\cdot10^{-147}$\\
-Remainder $|\Delta_R|$ in \eqref{eq:R} & $<1.192\cdot10^{-775}$\\
-Tail shift $T-s_N$ & $(1.1883,1.1884)\cdot10^{-469}$\\
-Width of the interval for $s$ & $<1.321\cdot10^{-763}$\\
-Width of the interval for $T-s_N$ & $<1.229\cdot10^{-771}$\\
+Sampled squared residual $R_B$ & $<1.729\cdot10^{-859}$\\
+Squared-norm difference $g$ & $(1.3094,1.3095)\cdot10^{-814}$\\
+Width of the interval for $g$ & $<9.084\cdot10^{-1005}$\\
+Bound $\mathcal M$ for $|\omega|$ & $<1.523\cdot10^{-1191}$\\
+Bound $\mathcal R$ for $\norm{r_{\mathrm{lift}}}^2$ & $<3.573\cdot10^{-1424}$\\
+Finite first-moment error, each vector & $<5.022\cdot10^{-123}$\\
+Tail shift $T-s_N$ & $(3.8066,3.8067)\cdot10^{-614}$\\
+Width of the sampled norm interval & $<1.974\cdot10^{-871}$\\
+Width of the tail-shift interval & $<2.297\cdot10^{-940}$\\
 \bottomrule
 \end{tabular}
-\caption{Selected bounds from the interval calculation.}\label{tab:errors}
+\caption{Outward bounds used in the interval calculation. The accompanying
+records contain the full intervals.}\label{tab:errors}
 \end{table}
 
-Running \texttt{verify.py} repeats the final scalar calculation using the
-saved product and quadrature records. A complete recomputation, requested
-with \texttt{--full}, also reconstructs the Gaussian rules and recomputes
-both large products and the scalar errors. The original calculation
-completed these steps, and a subsequent run repeated the final scalar
-stage. A separate replay at 6,144 bits with 12 workers was terminated
-by SIGKILL under a 96~GiB memory limit and returned no certificate.
-A complete repetition of the 762-place calculation has not finished.
-The completed stages are listed in \texttt{verification-status.json}.
+The sampled calculation took 6,744.80 seconds on a cloud allocation
+of 16 CPUs and 96~GiB of memory. Peak aggregate proportional set size (PSS) was 71.23~GiB. Projections
+onto the Laplace columns took 5.06 seconds. The sampled calculation
+includes trial construction and the final enclosed products.
 
-\section{Larger calculations}\label{sec:limits}
+The numerical data in \texttt{certificate/} include the saved trial
+pair, enclosures derived from the sampled products, inner products of the Laplace columns,
+compression data, scalar quadrature errors, and cell Gram intervals.
+The command \texttt{uv run --frozen python verify.py} checks file
+integrity, reconstructs the compression and Laplace approximation
+bounds, solves the small resolvent system, and evaluates the final
+scalar bounds. It checks that the cell data cover every active cell
+exactly once. The \texttt{--recompute-scalars} option also reconstructs
+the scalar Gaussian errors and the cell Gram bounds. With
+\texttt{--full}, the verifier reconstructs the Gaussian rules and
+recomputes the enclosed large products and projections onto the
+Laplace columns before applying the scalar estimates. The README
+gives the commands and recorded resource use. The complete public
+recomputation path has been tested on a 158-node example, including
+dense-product checks; a full 267,173-node repeat with the public program
+has not been run. The verification-status record in \texttt{certificate/}
+specifies the inputs and completed checks for each mode.
 
-In this calculation the sampled singular-value interval and the Gram
-correction account for nearly all of the final width. The uncertainty
-in the tail correction is more than seven orders of magnitude smaller.
-Improving the trial pair and the quadrature comparison would therefore
-affect the present bound more than increasing $e$ alone.
+\section{Computational limits}\label{sec:limits}
 
-At $n=178781$ and $b_{\rm work}=7168$, a dense matrix would require about
-26~TiB for its midpoint mantissas. The implementation evaluates its
-products through polynomial and moment data instead.
-To indicate how the resulting storage can grow, Table~\ref{tab:storage}
-applies the quadratic dimension and linear precision model of
-Section~\ref{sec:parameters} to the completed calculation.
+The sampled resolvent enclosure accounts for nearly all of the final
+width. The uncertainty in the Gram correction is below $10^{-1004}$,
+and that of the infinite-tail correction is below $10^{-939}$.
+At the current parameters, a smaller residual or a more accurate
+Laplace resolvent calculation can therefore improve the result
+before a larger integer section is needed.
+
+A dense matrix at $n=267173$ and $b_{\rm work}=6656$ would require
+about 54~TiB for its midpoint mantissas. The product implementation
+stores polynomial and moment data instead.
+Table~\ref{tab:storage} extrapolates $n$ proportionally to
+$d_{\rm dec}^2$ and $b_{\rm work}$ proportionally to $d_{\rm dec}$
+from the completed calculation.
 
 \begin{table}[ht]
 \centering
@@ -1023,44 +1004,37 @@ Section~\ref{sec:parameters} to the completed calculation.
 $d_{\rm dec}$ & Sampled dimension $n$ & Bits $b_{\rm work}$ &
 Two vectors (GiB)\\
 \midrule
-762   & 178781            & 7168  & 0.30\\
-1000  & $3.08\cdot10^5$   & 9407  & 0.67\\
-3000  & $2.77\cdot10^6$   & 28220 & 18.2\\
-10000 & $3.08\cdot10^7$   & 94068 & 674\\
+870   & 267173            & 6656  & 0.414\\
+1000  & $3.53\cdot10^5$   & 7651  & 0.629\\
+3000  & $3.18\cdot10^6$   & 22952 & 17.0\\
+10000 & $3.53\cdot10^7$   & 76506 & 629\\
 \bottomrule
 \end{tabular}
-\caption{Storage model $n=178781\alpha^2$, $b_{\rm work}=7168\alpha$,
-with $\alpha=d_{\rm dec}/762$. The first row uses the completed
-calculation; subsequent rows project this scaling. The last column is
+\caption{Storage model $n=267173\alpha^2$, $b_{\rm work}=6656\alpha$,
+with $\alpha=d_{\rm dec}/870$. The first row is the completed
+calculation; the other rows are projections. The last column is
 $2nb_{\rm work}/(8\cdot2^{30})$ and covers two packed midpoint arrays.}
 \label{tab:storage}
 \end{table}
 
-For $d_{\rm dec}=10000$, this model gives about 31 million nodes and 674~GiB
-for two full-precision vectors. The polynomial caches, retained basis
-vectors, and worker temporaries require additional memory.
-For a proportional scaling of the cell count and orders, the aggregate
-quadratic recurrence and weight-evaluation count grows by
-$(10000/762)^3\simeq2260$. The dense node-proposal count grows by
-$(10000/762)^4\simeq29661$. These factors exclude changes in the
-Newton-stage count and the cost of higher-precision arithmetic.
-A runtime prediction would also require measurements of polynomial
-conditioning, memory use, and the number of trial iterations at the
-larger orders.
+For $d_{\rm dec}=10000$, this model gives about 35 million nodes and 629~GiB
+for two vectors. Polynomial caches, interval metadata, retained basis
+vectors, and worker temporaries add to this storage. Proportional
+scaling of the cell count and orders multiplies the quadratic
+recurrence and weight-evaluation count by about 1,519 and the dense
+node-proposal count by about 17,455. Higher-precision arithmetic and
+any increase in trial iterations add further cost.
 
-For comparison with available hardware, Amazon documents U7i and U7in
-instances with 6--32~TiB of memory~\cite{awsmemory}. In the completed
-calculation, the parent process alone used about eighty times the
-two-vector payload in Table~\ref{tab:storage}. The aggregate memory
-requirement at larger orders depends on the polynomial representation,
-the retained basis, and the scheduling of worker allocations.
-
-Several changes address the costs identified above.
-A tridiagonal eigensolver would reduce the work used to propose Gaussian
-nodes. Batched polynomial evaluation could reduce the repeated recurrence
-work in root and weight verification. Constructing and releasing
-polynomial trees in groups would trade recomputation for lower peak
-memory.
+The recorded peak of 71.23~GiB is about 172 times the 0.414~GiB
+mantissa storage for two vectors. If this ratio remained constant
+under the model in Table~\ref{tab:storage}, peak memory at
+$d_{\rm dec}=10000$ would exceed 100~TiB.
+For comparison, documented high-memory EC2 instances provide up to
+32~TiB~\cite{awsmemory}. A tridiagonal eigensolver can reduce the
+cost of the initial Gaussian-node estimates. Releasing polynomial
+trees in groups can reduce peak memory at the expense of
+recomputation. The present measurements do not determine total
+runtime or peak memory at that target.
 
 \appendix
 \section{The exact endpoints}\label{app:interval}
@@ -1116,9 +1090,13 @@ Telescoping the two quadratures in $a(s,t)^2$ also gives
 To bound sums of singular-vector components, note that
 $a(s,t),a(t,s)\leq2/(s+t-2)^2$ for $s+t>2$.
 For $t\geq2$, summing either orientation in $s$ against either measure
-gives at most $2/(t-1)^2+2/(t-1)$. At $t=1$ the sum is at most 3:
-one orientation sums to 2 by telescoping, and the other is bounded by its
-first two terms and an integral tail. Squaring and summing gives the bound
+gives at most $2/(t-1)^2+2/(t-1)$. At $t=1$, the orientation $a(s,1)=2/[s(s+1)]$ is completely
+monotone and its integer sum telescopes to 2, so its Gaussian sum
+is at most 2. For $a(1,s)$, the first two singleton terms sum to
+$3/2$; for $s\geq3$, use $a(1,s)\leq2/(s-1)^2$. Gaussian
+domination and integral comparison bound the remaining sum by
+$2\sum_{k\geq2}k^{-2}\leq3/2$. Thus either sum at $t=1$ is at
+most 3. Squaring and summing gives the bound
 \[
  9+4\zeta(4)+8\zeta(3)+4\zeta(2)<103/3=L_2.
 \]
@@ -1139,7 +1117,7 @@ $\sqrt{L_2}/(sa^2)$.
 \section{Bounds for sums and first moments}\label{app:transport}
 
 This appendix supplies the finite vector data needed in
-Section~\ref{sec:tail}. Use the lower endpoint $l_0$ for the trial Rayleigh value
+Section~\ref{sec:tail}. Use the lower endpoint $l_0$ for the trial Rayleigh quotient
 from Section~\ref{sec:sampled}, and let $l_N$ be the lower bound in
 \eqref{eq:finite}. Put
 \[
@@ -1189,6 +1167,7 @@ $4\sqrt{L_2}(1+\log N)/l_0^2$ for either vector.
 
 \section{Enclosed matrix products}\label{app:products}
 
+Let $v\in\R^n$ be an input vector for a product with $B$ or $B^T$.
 Group all nodes with $b\leq c_i<2b$ at scale $b$, a power of two.
 This includes nodes kept as exact singletons. Put $t_i=c_i/b$ and
 $r_i=\sqrt{w_i}v_i$. The Cauchy sum has the exact representation
@@ -1210,29 +1189,66 @@ Use the generating series
 \]
 For sources below $a/8$, take $z=c_i$,
 $\xi=\alpha_+(x)^{-1}$, $\eta=\alpha_-(x)^{-1}$, and prefactor
-$2/[\alpha_+(x)\alpha_-(x)]$. When this source region is nonempty,
-$a\geq16$ and both shifts have modulus at least $a/2$.
+$2/[\alpha_+(x)\alpha_-(x)]$.
+These sources satisfy $c_i\leq a/8-1$, and the region is nonempty
+only for $a\geq16$. Both shift moduli are at least $a/2$, and also
+at least $3a/4-6$. For the smaller real shift, the latter inequality
+reduces, after squaring positive sides, to
+\[
+ (a+22)^2-4(8a-7)=a^2+12a+512\geq0.
+\]
+For the complex shifts, the modulus is $\sqrt{x^2-x+2}\geq x-1/2$.
+It follows that $|c_i/\alpha_\pm(x)|\leq1/6$.
+
 For sources at least $16a$, take $z=c_i^{-1}$,
 $\xi=\alpha_+(x)$, $\eta=\alpha_-(x)$, and prefactor $2c_i^{-2}$.
-Here both shifts have modulus at most $4a$.
-In both substitutions, $\max\{|\xi z|,|\eta z|\}\leq1/4$, so the term
-of total degree $k$ has modulus at most $(k+1)4^{-k}$.
-Retain total degrees $0,\ldots,p_{\rm far}-1$. The respective remainders, before multiplying
-by the target's $\sqrt w$, are at most
+All targets satisfy $x\leq2a-1$. The complex shift moduli are at most
+$2a$, and the real shift moduli are at most $8a/3$; for the larger
+real shift the last assertion follows from
 \[
- \frac{128(p_{\rm far}+1)4^{-p_{\rm far}}}{9a^2}\sum_{c_i<a/8}|r_i|,
- \qquad
- \frac{32(p_{\rm far}+1)4^{-p_{\rm far}}}9\sum_{c_i\geq16a}\frac{|r_i|}{c_i^2}.
+ (4a/3+3)^2-(16a-15)=\tfrac{16}{9}(a-9/4)^2+15>0.
 \]
-These bounds follow by summing
-$\sum_{k\geq p_{\rm far}}(k+1)q^k
-=q^{p_{\rm far}}[(p_{\rm far}+1)-p_{\rm far}q]/(1-q)^2$ at $q=1/4$.
-Absolute weighted sums are accumulated separately from signed moments.
-All polynomial operations, root evaluations, moment sums, and added
-remainder radii use outward interval arithmetic. The three source regions
-partition every product exactly once.
+Thus $|\alpha_\pm(x)/c_i|\leq1/6$ in this region as well.
 
-\begin{thebibliography}{10}
+Retain total degrees $0,\ldots,p_{\rm far}-1$. In either expansion
+the term of degree $k$ is bounded by $(k+1)6^{-k}$, before the
+prefactor. The identity
+\[
+ \sum_{k\geq P}(k+1)q^k
+ =\frac{q^P[(P+1)-Pq]}{(1-q)^2}
+\]
+therefore gives the following remainders before multiplying by
+the target's $\sqrt w$:
+\[
+ \frac{128(p_{\rm far}+1)6^{-p_{\rm far}}}{9a^2}
+       \sum_{c_i<a/8}|r_i|,\qquad
+ \frac{32(p_{\rm far}+1)6^{-p_{\rm far}}}{9}
+       \sum_{c_i\geq16a}\frac{|r_i|}{c_i^2}.
+\]
+Indeed, summing the tail at $q=1/6$ gives the smaller prefactors
+$288/(25a^2)$ and $72/25$.
+Absolute weighted sums are accumulated separately from signed moments.
+For polynomial evaluation, the verifier encloses the arithmetic at
+exact coefficient and argument midpoints, then adds the variation over
+the input intervals. Let $m_k$ and $z_0$ be the coefficient and argument midpoints, with
+$|c_k-m_k|\leq e_k$ and $|z-z_0|\leq r_z$. Choose $R$ to bound
+the modulus of every point in the argument interval or rectangle.
+Then
+\[
+ \left|\sum_k c_kz^k-\sum_km_kz_0^k\right|
+ \leq\sum_ke_kR^k+r_z\sum_{k\geq1}k|m_k|R^{k-1}.
+\]
+The first sum bounds coefficient variation. Integrating the derivative
+of $\sum_km_kz^k$ along the segment from $z_0$ to $z$ proves the
+second bound. Nonnegative Horner evaluation encloses both sums;
+near-field evaluations use a separate $R$ for each argument.
+Root evaluations, moment sums, midpoint arithmetic, and all added
+radii use outward interval arithmetic. The product expansion order
+is at least every source polynomial degree, as required by the
+cached remainder-tree evaluator. The three source regions partition
+every product exactly once.
+
+\begin{thebibliography}{99}
 \bibitem{trefethen2002}
 L.~N. Trefethen, A hundred-dollar, hundred-digit challenge,
 \emph{SIAM News} 35(1), 2002.
@@ -1253,26 +1269,52 @@ eds., \emph{An Invitation to Mathematics: From Competitions to Research},
 Springer, 2011.
 \href{https://people.maths.ox.ac.uk/trefethen/publication/PDF/2011_137.pdf}{Author's manuscript}.
 \bibitem{dlmf}
-NIST Digital Library of Mathematical Functions, \S3.5 (quadrature),
+NIST Digital Library of Mathematical Functions, \S3.3 (interpolation),
+\S3.5 (quadrature),
 \S18.19 (Hahn polynomials), and \S18.22 (recurrences).
 \url{https://dlmf.nist.gov/}. Accessed September~8, 2026.
-\bibitem{kato}
-T. Kato, On the upper and lower bounds of eigenvalues,
-\emph{Journal of the Physical Society of Japan} 4 (1949), 334--339.
-\href{https://doi.org/10.1143/JPSJ.4.334}{doi:10.1143/JPSJ.4.334}.
-\bibitem{atap}
-L.~N. Trefethen, \emph{Approximation Theory and Approximation Practice},
-SIAM, 2013, Chapter~8.
-\url{https://people.maths.ox.ac.uk/trefethen/ATAP/}.
-\bibitem{allouch}
-C. Allouch and M. Tahrichi, Discrete superconvergent Nystr\"om method
-for integral equations and eigenvalue problems,
-\emph{Mathematics and Computers in Simulation} 118 (2015), 17--29.
-\href{https://doi.org/10.1016/j.matcom.2014.11.010}{doi:10.1016/j.matcom.2014.11.010}.
+\bibitem{golub-welsch}
+G.~H. Golub and J.~H. Welsch, Calculation of Gauss quadrature rules,
+\emph{Mathematics of Computation} 23 (1969), 221--230.
+\href{https://doi.org/10.1090/S0025-5718-69-99647-1}{doi:10.1090/S0025-5718-69-99647-1}.
+\bibitem{deboor}
+C. de Boor, Divided differences,
+\emph{Surveys in Approximation Theory} 1 (2005), 46--69.
+\url{https://surveys-in-approximation-theory.com/papers/2/2.pdf}.
 \bibitem{sloan}
 I.~H. Sloan, Iterated Galerkin method for eigenvalue problems,
 \emph{SIAM Journal on Numerical Analysis} 13 (1976), 753--760.
 \href{https://doi.org/10.1137/0713061}{doi:10.1137/0713061}.
+\bibitem{allouch}
+C. Allouch and M. Tahrichi, Discrete superconvergent Nystr\"om method for
+integral equations and eigenvalue problems,
+\emph{Mathematics and Computers in Simulation} 118 (2015), 17--29.
+\href{https://doi.org/10.1016/j.matcom.2014.11.010}{doi:10.1016/j.matcom.2014.11.010}.
+\bibitem{kato}
+T. Kato, On the upper and lower bounds of eigenvalues,
+\emph{Journal of the Physical Society of Japan} 4 (1949), 334--339.
+\href{https://doi.org/10.1143/JPSJ.4.334}{doi:10.1143/JPSJ.4.334}.
+\bibitem{bonito-lei-pasciak}
+A. Bonito, W. Lei, and J.~E. Pasciak, On sinc quadrature approximations
+of fractional powers of regularly accretive operators,
+\emph{Journal of Numerical Mathematics} 27 (2019), 57--68.
+\href{https://doi.org/10.1515/jnma-2017-0116}{doi:10.1515/jnma-2017-0116}.
+\bibitem{wielandt}
+H. Wielandt, Unzerlegbare, nicht negative Matrizen,
+\emph{Mathematische Zeitschrift} 52 (1950), 642--648.
+\href{https://doi.org/10.1007/BF02230720}{doi:10.1007/BF02230720}.
+\bibitem{hager}
+W.~W. Hager, Updating the inverse of a matrix,
+\emph{SIAM Review} 31 (1989), 221--239.
+\href{https://doi.org/10.1137/1031049}{doi:10.1137/1031049}.
+\bibitem{trefethen-weideman}
+L.~N. Trefethen and J.~A.~C. Weideman, The exponentially convergent
+trapezoidal rule, \emph{SIAM Review} 56 (2014), 385--458.
+\href{https://doi.org/10.1137/130932132}{doi:10.1137/130932132}.
+\bibitem{atap}
+L.~N. Trefethen, \emph{Approximation Theory and Approximation Practice},
+SIAM, 2013, Chapter~8.
+\url{https://people.maths.ox.ac.uk/trefethen/ATAP/}.
 \bibitem{johansson}
 F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval
 arithmetic, \emph{IEEE Transactions on Computers} 66 (2017), 1281--1292.
@@ -1286,6 +1328,6 @@ Accessed September~8, 2026.
 Amazon Web Services, \emph{Specifications for Amazon EC2 memory
 optimized instances}, U7i and U7in families.
 \url{https://docs.aws.amazon.com/ec2/latest/instancetypes/mo.html}.
-Accessed September~8, 2026.
+Accessed September~10, 2026.
 \end{thebibliography}
 \end{document}

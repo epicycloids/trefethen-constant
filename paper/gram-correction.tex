@@ -1,0 +1,363 @@
+\subsection{A signed bound for the Gram error}
+\label{sec:signed-gram}
+
+On an active cell, the contribution to the squared-norm difference is
+\[
+ g_a=\frac12(I_a-G_a)\left[
+  \left(\sum_i\sqrt{w_i}y_i\,a(t,c_i)\right)^2+
+  \left(\sum_i\sqrt{w_i}x_i\,a(c_i,t)\right)^2\right],
+ \qquad g=\sum_a g_a.
+\]
+The bounds below give an interval for each $g_a$; summing these
+intervals encloses $g$. We call $a(t,c_i)$ the row orientation and
+$a(c_i,t)$ the column orientation. Their factorizations in $t$ have
+real and complex conjugate shifts, respectively. The estimates use
+scalar quadrature errors and the first coordinates of the sampled
+singular vectors.
+
+\paragraph{Bounds from the trial vectors.}
+Let $H_0\leq n_0$ and retain the first $H_0$ coordinates of the
+normalized full trial vectors $\widehat x,\widehat y$.
+Positivity and \eqref{eq:angle} give, for either half,
+\begin{equation}\label{eq:live-head-distance}
+ \norm{(v_j-\widehat v_j)_{j=1}^{H_0}}
+ \leq d_{\rm h}:=\frac{2\sqrt{R_B}}{l_0-\beta},
+ \qquad v=x\ \hbox{or}\ y,
+\end{equation}
+where $l_0$ is a lower endpoint for $\mu$ and $l_0>\beta$.
+Indeed, if $\alpha>0$ is the overlap of the two unit dilation vectors,
+then $1-\alpha^2\leq R_B/(l_0-\beta)^2$ and
+$2(1-\alpha)\leq2(1-\alpha^2)$. Multiplication by $\sqrt2$ bounds each
+half, and restriction to the first $H_0$ coordinates decreases the norm.
+
+For nonnegative coefficients $b_1,\ldots,b_H$, $H\leq H_0$, define
+\begin{equation}\label{eq:positive-head-form}
+ \mathcal L_v(b;H)=
+ \max\left\{0,\sum_{j=1}^H b_j\widehat v_j
+                  -d_{\rm h}\left(\sum_{j=1}^H b_j^2\right)^{1/2}\right\}.
+\end{equation}
+Then $\sum_{j=1}^H b_jv_j\geq\mathcal L_v(b;H)$.
+The saved coordinate intervals and the distance bound are both
+retained when evaluating this expression.
+
+The singular equations and the bounds
+$a(t,1)\leq2/t^2$ and $a(1,t)\leq16/(7t^2)$ imply
+\begin{equation}\label{eq:pointwise}
+ x_i\leq K_x\frac{\sqrt{w_i}}{c_i^2},\qquad
+ y_i\leq K_y\frac{\sqrt{w_i}}{c_i^2},\qquad
+ K_x=\frac{2S_y}{s},\quad K_y=\frac{16S_x}{7s}.
+\end{equation}
+For the second kernel bound, use
+$1-1/t+2/t^2\geq7/8$; monotonicity in the other coordinate gives the
+bounds for every source node.
+
+For $v=x$ or $y$, put
+\[
+ C_v(\gamma)=\sum_i\sqrt{w_i}v_i\min\{\gamma c_i,1\},
+ \qquad \gamma\geq0.
+\]
+Let $H\leq H_0$, let $b\geq H$ be a boundary after a retained
+singleton or a complete quadrature cell, and set
+$\chi_j=\min\{\gamma j,1\}$ and
+$D_{\gamma,H}=(\sum_{j=1}^H\chi_j^2)^{1/2}$.
+Gaussian domination of $t^{-1}$ and $t^{-2}$ gives
+\begin{align}
+ C_v(\gamma)\leq\min\bigg\{S_v,\
+ &\min\left\{D_{\gamma,H},
+      \sum_{j=1}^H\chi_j\widehat v_j+d_{\rm h}D_{\gamma,H}\right\}
+ \nonumber\\[-2pt]
+ &+K_v\big[\gamma(\mathsf H_b-\mathsf H_H)+\zeta(2,b+1)\big]\bigg\}.
+ \label{eq:capped}
+\end{align}
+Here $\mathsf H_b=\sum_{j=1}^b j^{-1}$ and $\mathsf H_0=0$.
+The first minimum bounds the retained terms by
+Cauchy--Schwarz. For the remaining terms up to $b$, use
+$\min\{\gamma c_i,1\}\leq\gamma c_i$ and \eqref{eq:pointwise};
+beyond $b$, use $\min\{\gamma c_i,1\}\leq1$.
+We minimize \eqref{eq:capped} over the chosen integers $H$ and
+admissible boundaries $b$. For fixed $H$, the variable part changes by
+$\gamma/(b+1)-(b+1)^{-2}$ when $b$ increases by one. For $\gamma>0$,
+it therefore suffices to check the admissible boundaries immediately
+below and above $1/\gamma$, subject to $b\geq H$. For $\gamma=0$,
+$C_v(0)=0$.
+
+\paragraph{Basic signed estimates.}
+Write $E_r=E_{r,a}$, $p=p_a$, and $\tau=\tau_a$ as in
+\eqref{eq:Es}. The factorization used in Lemma~\ref{lem:scalar} gives
+\begin{align}
+ g_a&\geq
+ \max\left\{
+ [2(S_x^2+S_y^2)-4S_yC_y(2\tau)-8S_xC_x(4\tau/3)]E_4,
+ -2S_x^2E_4\right\},\label{eq:g-lower}\\
+ g_a&\leq2(S_x^2+\theta_aS_y^2)E_4,\qquad
+ \theta_a=\left(\frac{2a-3/2}{2a-1}\right)^{2p+4}.
+ \label{eq:g-upper}
+\end{align}
+To see the lower bound, write each product of two kernels as four
+reciprocal factors relative to $h=t-1/2$ and subtract $4h^{-4}$.
+Telescoping the factors and applying the divided-difference comparison
+to the resulting five-factor products gives
+\begin{align*}
+ |(I_a-G_a)[a(t,j)a(t,k)]-4E_4|&\leq8(j+k)E_5,\\
+ |(I_a-G_a)[a(j,t)a(k,t)]-4E_4|&\leq(32/3)(j+k)E_5.
+\end{align*}
+The first error is also at most $4E_4$, and the second at most
+$8E_4$. The positive Peano kernel and the derivative ratio give
+$E_5/E_4\leq(2p+4)/(4a-2)=\tau$.
+Use $\min\{u+v,1\}\leq\min\{u,1\}+\min\{v,1\}$ and contract the two
+bounds. The real row-oriented error is nonnegative, whereas the
+column-oriented error is at least $-4E_4$; this gives the second
+lower bound in \eqref{eq:g-lower}.
+For \eqref{eq:g-upper}, all four real row-oriented shifts are at
+least $1/2$ on the sampled coordinates $\{1\}\cup[2,\infty)$.
+Comparison with the derivative of $t^{-4}$ gives the factor
+$\theta_a$. Lemma~\ref{lem:scalar} bounds the other orientation by
+$4E_4$.
+
+\paragraph{The Peano measure.}
+Set
+\[
+ n_a=2p,\quad m=n_a+4,\quad h=t-\tfrac12,\quad
+ h_-=a-\tfrac12,\quad h_+=2a-\tfrac32.
+\]
+Let $K(t)\geq0$ be the order-$n_a$ Gaussian Peano kernel, so that
+$(I_a-G_a)f=\int K(t)f^{(n_a)}(t)\,dt$.
+The exact $E_4$ is positive: $p_a<a$ leaves a counting point outside
+the Gaussian nodes, where the Hermite remainder for $h^{-4}$ is
+strictly positive. Normalize $K(t)h^{-m}\,dt$ to a probability
+measure $\nu$.
+The derivatives of the reciprocal powers give
+\begin{equation}\label{eq:peano-moments}
+ M_2:=\int h^2\,d\nu
+   =\frac{(m-1)(m-2)}6\frac{E_2}{E_4},\qquad
+ M_{-2}:=\int h^{-2}\,d\nu
+   =\frac{20}{m(m+1)}\frac{E_6}{E_4}.
+\end{equation}
+These intervals are intersected with the support bounds. In particular,
+\begin{equation}\label{eq:inverse-peano-bound}
+ M_{-2}\leq
+ \min\left\{h_-^{-2},
+       \frac{h_-^2+h_+^2-M_2}{h_-^2h_+^2}\right\},
+\end{equation}
+by the chord bound for $z\mapsto1/z$ on $[h_-^2,h_+^2]$.
+If an enclosed denominator $E_4$ has zero lower endpoint, the
+corresponding ratio is replaced by its support bound.
+
+The following reciprocal identity is the Genocchi--Hermite formula
+\cite[\S9, (52)]{deboor}. Its Laplace representation gives the
+normalization used here. For four nonnegative real shifts
+$\delta_1,\ldots,\delta_4$, let
+$\vartheta$ be uniform on the simplex
+$\{\vartheta_i\geq0:\sum_i\vartheta_i=1\}$, and put
+$S_\vartheta=\sum_i\vartheta_i\delta_i$.
+The Laplace representations of the four reciprocals, followed by the
+substitution $t_i=r\vartheta_i$, give
+\[
+ \prod_{i=1}^4(h+\delta_i)^{-1}
+       =\mathbb E_\vartheta(h+S_\vartheta)^{-4}.
+\]
+The simplex has volume $1/6$, which cancels the radial integral
+$\Gamma(4)=6$. Differentiating under the integral yields the
+normalized derivative
+\begin{equation}\label{eq:dirichlet-derivative}
+ R_\delta(h):=
+ \frac{\big[\prod_i(h+\delta_i)^{-1}\big]^{(n_a)}}
+      {(h^{-4})^{(n_a)}}
+ =\mathbb E_\vartheta(1+S_\vartheta/h)^{-m}.
+\end{equation}
+All integrands are bounded on the positive compact $h$ interval.
+
+\paragraph{The complex orientation.}
+For a source coordinate $j\geq1$, write
+\[
+ f_j(h)=\big[(h+j-1)^2+d_j\big]^{-1},\qquad
+ q_j(h)=(h+j-1)^{-2},\qquad d_j=2j-\tfrac14.
+\]
+Then $a(j,t)=2f_j(h)$ and
+\[
+ f_jf_k-q_jq_k=-d_jq_jf_jf_k-d_kq_jq_kf_k.
+\]
+Each term is a product of six reciprocals whose shifts have
+nonnegative real part. The derivative comparison therefore gives
+\[
+ |(I_a-G_a)[4f_jf_k-4q_jq_k]|
+       \leq4(d_j+d_k)E_6\leq8(j+k)E_6.
+\]
+Its absolute value is also at most $8E_4$.
+Discarding the imaginary parts of the reciprocal shifts bounds the
+absolute derivative of $f_jf_k$ by the positive derivative of
+$q_jq_k$. Hence the real comparison bounds the original quadrature
+error from above. If $\gamma_6\geq E_6/E_4$, contraction gives the
+following total loss in the half-averaged Gram expression:
+\begin{equation}\label{eq:complex-gram-loss}
+ 0\leq g_a^{\rm real}-g_a
+       \leq \mathcal C_a:=8S_xC_x(\gamma_6)E_4.
+\end{equation}
+Here $g_a^{\rm real}$ uses $2q_j(h)$ for the column-oriented kernel.
+An upper bound for $M_{-2}$ from
+\eqref{eq:peano-moments}--\eqref{eq:inverse-peano-bound}, multiplied
+by $m(m+1)/20$, supplies $\gamma_6$.
+
+\paragraph{Lower bounds for the real contractions.}
+Let $\bar\delta=\frac14\sum_i\delta_i$.
+Convexity in $S_\vartheta$ gives
+$R_\delta(h)\geq(1+\bar\delta/h)^{-m}$.
+For $\delta\geq0$,
+\[
+ \frac{d^2}{dz^2}(1+\delta\sqrt z)^{-m}
+ =\frac{m\delta[1+(m+2)\delta\sqrt z]}
+        {4z^{3/2}(1+\delta\sqrt z)^{m+2}}\geq0.
+\]
+Thus, for any upper bound $c\geq\sqrt{M_{-2}}$,
+\[
+ \int R_\delta(h)\,d\nu\geq(1+c\bar\delta)^{-m}.
+\]
+For the row orientation, the shifts from source $j$ are
+$j\pm\sqrt{8j-7}/2$. For the real column comparison, they are
+$j-1,j-1$. A pair $j,k$ therefore has
+$\bar\delta=(j+k-2o)/2$, with $o=0$ for the row orientation and $o=1$
+for the column comparison.
+Using $1+u+v\leq(1+u)(1+v)$ separates the two source variables.
+Define
+\[
+ b_o(j)=(1+c(j-o)/2)^{-m},\qquad
+ \widetilde b_o(j)=\exp[-mc(j-o)/2].
+\]
+Both choices give a separable lower bound, since
+$b_o(j)\geq\widetilde b_o(j)$. Also
+$1-b_o(j)\leq\min\{mcj/2,1\}$ and
+$1-\widetilde b_o(j)\leq\min\{mcj/2,1\}$.
+For $v=y,o=0$ or $v=x,o=1$, a lower bound for the resulting
+weighted sum is therefore
+\[
+ L_{v,o}=\max\left\{
+  \mathcal L_v(b_o;H),\ \mathcal L_v(\widetilde b_o;H),\
+  S_v-C_v(mc/2),\ 0\right\},\qquad H\leq H_0.
+\]
+After contracting the ordered source pairs,
+\begin{equation}\label{eq:gram-rational-lower}
+ g_a\geq2E_4(L_{y,0}^2+L_{x,1}^2)-\mathcal C_a.
+\end{equation}
+
+A second use of the Peano measure supplies the endpoint-chord bound.
+The preceding Jensen inequality and $1+u\leq e^u$ give
+$R_\delta(h)\geq\exp[-m\bar\delta/h]$.
+If $mH\leq3h_-$, then
+$z\mapsto\exp[-m(j+k-2o)/(2\sqrt z)]$ is concave on
+$[h_-^2,h_+^2]$ for $j,k\leq H$.
+Put
+\[
+ \alpha=\frac{h_+^2-M_2}{h_+^2-h_-^2},\qquad
+ Z_{v,o}(h)=
+ \mathcal L_v\big((\exp[-m(j-o)/(2h)])_{j=1}^H;H\big).
+\]
+The endpoint chord gives a lower bound
+\[
+ \alpha Z_{v,o}(h_-)^2+(1-\alpha)Z_{v,o}(h_+)^2
+\]
+for the corresponding real contraction divided by $2E_4$.
+For the complete source sum, $h\geq h_-$ also gives the lower bound
+\[
+ \left[e^{o\gamma}\max\{0,S_v-C_v(\gamma)\}\right]^2,
+ \qquad \gamma=\frac{m}{2h_-}.
+\]
+Take the larger of these two bounds for each orientation, add them,
+multiply by $2E_4$, and subtract $\mathcal C_a$.
+Both endpoints of an interval for $\alpha$ are tested.
+
+\paragraph{Upper bounds and the Dirichlet variance.}
+Convexity in \eqref{eq:dirichlet-derivative} gives
+\[
+ R_\delta(h)\leq\frac14\sum_{i=1}^4\phi_h(\delta_i),
+ \qquad \phi_h(t)=(1+t/h)^{-m}.
+\]
+The second derivative of $z\mapsto(1+\delta/\sqrt z)^{-m}$ has the
+sign of $(m-2)\delta-3\sqrt z$. The function is therefore concave on
+the Peano support when $(m-2)\delta\leq3h_-$.
+Consequently an upper bound for its mean is
+\[
+ T(\delta)=
+ \begin{cases}
+ (\sqrt{M_2}/(\sqrt{M_2}+\delta))^m,
+       &(m-2)\delta\leq3h_-,\\
+ (h_+/(h_++\delta))^m,&\text{otherwise}.
+ \end{cases}
+\]
+In the first case an upper endpoint for $M_2$ is used.
+Let $\delta_j^\pm=j\pm\sqrt{8j-7}/2$ and set
+\[
+ a_{y,j}=2-T(\delta_j^+)-T(\delta_j^-),\qquad
+ a_{x,j}=1-T(j-1).
+\]
+These coefficients are nonnegative. Contracting the upper bound and
+retaining the subtracted terms for $j\leq H_0$ gives
+\begin{equation}\label{eq:gram-amgm-upper}
+ g_a\leq A_a:=
+ E_4\left[2(S_x^2+S_y^2)
+      -S_y\mathcal L_y(a_y;H_0)
+      -2S_x\mathcal L_x(a_x;H_0)\right].
+\end{equation}
+
+There is an explicit lower bound for the difference in the convexity
+inequality. If $0\leq\delta_i\leq\Delta$, then
+\[
+ \phi_h''(t)\geq
+ K(h,\Delta):=\frac{m(m+1)}{h^2}
+                 \left(\frac h{h+\Delta}\right)^{m+2},
+ \qquad 0\leq t\leq\Delta.
+\]
+Subtract the quadratic of curvature $K(h,\Delta)$ before applying
+convexity. Since uniform simplex weights satisfy
+$\mathbb E\vartheta_i=1/4$,
+$\mathbb E\vartheta_i^2=1/10$, and
+$\mathbb E\vartheta_i\vartheta_j=1/20$ for $i\ne j$, one obtains
+\begin{equation}\label{eq:dirichlet-variance}
+ \frac14\sum_i\phi_h(\delta_i)-R_\delta(h)
+ \geq\frac{K(h,\Delta)}{10}
+                   \sum_i(\delta_i-\bar\delta)^2.
+\end{equation}
+For singleton source indices $j,k\leq H$, $1\leq H\leq H_0$, the
+squared-deviation sum is
+\[
+ (j-k)^2+4(j+k)-7
+ \quad\hbox{in the row orientation},\qquad
+ (j-k)^2
+ \quad\hbox{in the real column comparison}.
+\]
+Both are nonnegative. Take
+$\Delta_y(H)=H+\sqrt{8H-7}/2$ and $\Delta_x(H)=H-1$.
+The function $h^{-2}(h/(h+\Delta))^{m+2}$ has derivative with the
+sign of $m\Delta-2h$, so its minimum is attained at a support
+endpoint. Define
+\[
+ k_v(H)=\frac{m(m+1)}{10}
+       \min_{h\in\{h_-,h_+\}}
+       h^{-2}\left(\frac h{h+\Delta_v(H)}\right)^{m+2}.
+\]
+Choose fixed coordinate lower bounds
+$0\leq v_j^-\leq\max\{0,\widehat v_j-d_{\rm h}\}$ and put
+$s_r=\sum_{j=1}^Hj^rv_j^-$, $r=0,1,2$.
+The two source contractions of the squared deviations are
+\[
+ P_y(H)=2s_0s_2-2s_1^2+8s_0s_1-7s_0^2,\qquad
+ P_x(H)=2s_0s_2-2s_1^2.
+\]
+Each polynomial uses the moments of the same fixed lower vector and
+is evaluated as a whole. It equals a sum with nonnegative
+pair coefficients, so it bounds the contraction over the first $H$ coordinates from below.
+For any chosen set of integers $H$, put
+$\Gamma_v=\max_H k_v(H)P_v(H)$.
+Integration of \eqref{eq:dirichlet-variance} gives
+\begin{equation}\label{eq:gram-variance-upper}
+ g_a\leq A_a-2E_4(\Gamma_x+\Gamma_y).
+\end{equation}
+The final cell upper bound is the minimum of
+\eqref{eq:g-upper} and \eqref{eq:gram-variance-upper}.
+The cell lower bound is the maximum of the proved lower bounds above.
+Group the cells into batches. Within each batch, sum the cell intervals;
+each lower or upper formula also gives a bound when summed over $a$
+before interval evaluation. Intersect these bounds and sum the resulting
+batch intervals. The supplied data contain 21 batches covering all
+670 active cells. The default verifier checks this coverage and repeats
+the intersections and sums; scalar recomputation also evaluates every
+cell bound from the preceding formulas.

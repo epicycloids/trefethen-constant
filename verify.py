@@ -1,125 +1,147 @@
-"""Check the public certificate, with explicit optional full recomputation."""
+"""Verify the current Trefethen-constant interval."""
 import argparse
 from fractions import Fraction
 import hashlib
-import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import time
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "certificate"
-
-
-def digest(path):
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+os.environ['OPENBLAS_NUM_THREADS']='1'
+os.environ['OMP_NUM_THREADS']='1'
+ROOT=Path(__file__).resolve().parent
+CERT=ROOT/'certificate'
+sys.path.insert(0,str(ROOT/'verification'))
+from common import read,write,digest
 
 
 def integrity():
-    checks = json.loads((DATA / "integrity.json").read_text())
-    for name, expected in checks["files"].items():
-        assert digest(ROOT / name) == expected, name
-    records = {name: json.loads((DATA / (name + ".json")).read_text())
-               for name in ["sampled", "scalars", "final"]}
-    for stage, record in records.items():
-        for name, expected in record["sources_sha256"].items():
-            assert digest(ROOT / "verification" / stage / name) == expected, (stage, name)
-    sampled, scalars, final = (records[name] for name in ["sampled", "scalars", "final"])
-    assert final["source_sha256"] == digest(DATA / "sampled.json")
-    assert final["scalar_defects_sha256"] == digest(DATA / "scalars.json")
-    assert scalars["source_sha256"] == digest(DATA / "quadrature-config.json")
-    quadrature_hash = hashlib.sha256(json.dumps(sampled["quadrature_records"],
-                                               separators=(",", ":")).encode()).hexdigest()
-    assert scalars["quadrature_sha256"] == quadrature_hash
-    config = json.loads((DATA / "quadrature-config.json").read_text())
-    assert config["quadrature_records"] == sampled["quadrature_records"]
-    endpoint = json.loads((DATA / "endpoints.json").read_text())
-    for side in ["lower", "upper"]:
-        assert endpoint["decimal_" + side] == final["decimal_" + side]
-        assert Fraction(endpoint["decimal_" + side]) == Fraction(
-            int(endpoint["decimal_" + side + "_numerator"]), int(endpoint["decimal_denominator"]))
-    repeated = json.loads((DATA / "final-4608.json").read_text())
-    assert repeated["bits"] == 4608
-    for side in ["lower", "upper"]:
-        assert repeated["decimal_" + side] == endpoint["decimal_" + side]
-    lo, hi = (Fraction(endpoint["decimal_" + side]) for side in ["lower", "upper"])
-    assert hi - lo == Fraction(178492467114, 10**774)
-    prefix = (DATA / "digits.txt").read_text().strip()
-    assert len(prefix.split(".")[1]) == 762
-    assert all(endpoint["decimal_" + side].startswith(prefix) for side in ["lower", "upper"])
-    assert endpoint["decimal_lower"][len(prefix)] != endpoint["decimal_upper"][len(prefix)]
-    witness = json.loads((DATA / "witness.json").read_text())
-    whole = hashlib.sha256()
-    for part in witness["parts"]:
-        path = DATA / part["file"]
-        assert path.stat().st_size == part["bytes"]
-        assert digest(path) == part["sha256"]
-        with path.open("rb") as handle:
-            while chunk := handle.read(1024 * 1024):
-                whole.update(chunk)
-    assert whole.hexdigest() == witness["sha256"]
-    print("Checked certificate files, frozen sources, quadrature bindings, and exact endpoints.", flush=True)
+    manifest=read(CERT/'integrity.json')
+    for relative,expected in manifest['files'].items():
+        path=ROOT/relative
+        assert path.is_file() and digest(path)==expected,relative
+    endpoint=read(CERT/'endpoints.json')
+    scale=int(endpoint['decimal_denominator'])
+    assert scale==10**(len(str(scale))-1)
+    lower,upper=[Fraction(int(endpoint['decimal_'+side+'_numerator']),scale)
+                 for side in ('lower','upper')]
+    assert lower<upper and upper-lower==Fraction(endpoint['decimal_interval_width'])
+    assert lower==Fraction(endpoint['decimal_lower']) and upper==Fraction(endpoint['decimal_upper'])
+    assert (upper-lower)*scale==int(endpoint['decimal_width_numerator'])
+    digits=(CERT/'digits.txt').read_text().strip()
+    places=endpoint['common_decimal_places']
+    assert len(digits.split('.')[1])==places
+    assert endpoint['decimal_lower'].startswith(digits) and endpoint['decimal_upper'].startswith(digits)
+    assert endpoint['decimal_lower'][len(digits)]!=endpoint['decimal_upper'][len(digits)]
+    witness=read(CERT/'witness.json')
+    assert read(CERT/'sampled.json')['witness_sha256']==witness['sha256']
+    combined=hashlib.sha256()
+    size=0
+    for part in witness['parts']:
+        path=CERT/part['file']
+        assert path.stat().st_size==part['bytes']<50_000_000
+        assert manifest['files']['certificate/'+part['file']]==part['sha256']
+        with path.open('rb') as handle:
+            for chunk in iter(lambda:handle.read(1024*1024),b''):
+                combined.update(chunk)
+                size+=len(chunk)
+    assert size==witness['bytes'] and combined.hexdigest()==witness['sha256']
     return endpoint
 
 
-def run(relative, *args):
-    environment = {**os.environ, "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
-    subprocess.run([sys.executable, str(ROOT / relative), *map(str, args)],
-                   cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
+def assemble_witness(output):
+    manifest=read(CERT/'witness.json')
+    if output.exists() and digest(output)==manifest['sha256']:
+        return output
+    with output.open('wb') as target:
+        for part in manifest['parts']:
+            with (CERT/part['file']).open('rb') as source:
+                shutil.copyfileobj(source,target,1024*1024)
+    assert digest(output)==manifest['sha256']
+    return output
 
 
-def final_replay(sampled, scalars, output, bits):
-    run("verification/final/043_witness_weighted_lifting/refine.py", sampled,
-        "--bits", bits, "--scalar-defects", scalars, "--asymptotic-gram",
-        "--norm-residual", "--corner-gap", "--endpoint-guard-digits", "12", "--output", output)
-    return json.loads(output.read_text())
+def arithmetic(endpoint,work,recompute=False,raw_path=None,bits=8192):
+    from flint import ctx
+    from common import geometry,module
+    import computation
+    import spectral_compression
+    started=time.monotonic()
+    ctx.prec,ctx.threads=bits,1
+    raw_path=raw_path or CERT/'sampled.json'
+    raw,scalar,comp,proxy=[read(path) for path in
+        [raw_path,CERT/'scalars.json',CERT/'compression.json',CERT/'resolvent.json']]
+    if recompute:
+        defects=module('scalar_defects','engine/fast_products/scalar_defects.py')
+        scalar=defects.compute(raw_path,scalar['bits'],tuple(scalar['powers']))
+        write(work/'scalars.json',scalar)
+    ctx.prec,ctx.threads=bits,1
+    records=geometry(raw,scalar)
+    mass,compression_details=spectral_compression.certify(comp,records,scalar['cells'])
+    context,small=computation.prepare(raw,scalar,comp['mass_lower'],proxy['error'],bits)
+    if recompute:
+        batches=[]
+        for start in range(0,len(scalar['cells']),32):
+            batch=computation.gram_batch(raw,scalar,context,start)
+            batches.append(batch)
+            write(work/f'gram-{start}.json',batch)
+            print(f"Gram cells {start+1}–{batch['stop']} of {len(scalar['cells'])}",flush=True)
+        gram={'context':context,'context_sha256':computation.context_hash(context),'batches':batches}
+        write(work/'gram.json',gram)
+    else:
+        gram=read(CERT/'gram.json')
+    result=computation.finish(raw,scalar,context,gram,endpoint['decimal_denominator'],bits)
+    key=lambda side: 'decimal_'+side+'_numerator'
+    if recompute:
+        assert int(result[key('lower')])>=int(endpoint[key('lower')])
+        assert int(result[key('upper')])<=int(endpoint[key('upper')])
+    else:
+        assert all(result[key(side)]==endpoint[key(side)] for side in ('lower','upper'))
+    write(work/'verified.json',{'endpoint':result,'small_arithmetic':small,
+        'compression':compression_details,'seconds':time.monotonic()-started})
+    return result
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--integrity-only", action="store_true")
-    parser.add_argument("--full", action="store_true", help="Recompute the large products and quadrature; requires substantial resources")
-    parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--bits", type=int, default=8192, help="Precision of the inexpensive final calculation")
-    args = parser.parse_args()
-    assert args.workers >= 1
-    if args.integrity_only and args.full:
-        parser.error("Choose either --integrity-only or --full")
-    expected = integrity()
+    parser=argparse.ArgumentParser(description=__doc__)
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument('--integrity-only',action='store_true',help='Check file hashes and exact decimal representations.')
+    modes.add_argument('--recompute-scalars',action='store_true',help='Also rebuild Gaussian scalar defects and all Peano cells; use saved large products.')
+    modes.add_argument('--full',action='store_true',help='Recompute large products and Laplace projections from the exact witness, then every scalar stage.')
+    parser.add_argument('--workers',type=int,default=1,help='Worker processes for the large product replay.')
+    parser.add_argument('--bits',type=int,default=None,help='Precision for --full large products; defaults to the recorded 6656 bits.')
+    parser.add_argument('--work',type=Path,default=ROOT/'work')
+    args=parser.parse_args()
+    assert args.workers>=1
+    if args.bits is not None and not args.full:
+        parser.error('--bits changes the precision of the --full product replay.')
+    endpoint=integrity()
     if args.integrity_only:
-        print("Integrity checks completed; no interval calculation was repeated.")
+        print('File hashes, witness pieces, and exact endpoint representations agree.')
         return
-    work = ROOT / "work"
-    work.mkdir(exist_ok=True)
-    sampled, scalars = DATA / "sampled.json", DATA / "scalars.json"
+    args.work.mkdir(parents=True,exist_ok=True)
+    raw_path=None
     if args.full:
-        proposal = work / "witness.json.gz"
-        with proposal.open("wb") as output:
-            for part in json.loads((DATA / "witness.json").read_text())["parts"]:
-                with (DATA / part["file"]).open("rb") as source:
-                    while chunk := source.read(1024 * 1024):
-                        output.write(chunk)
-        print("Recomputing the sampled products. This is the expensive stage.", flush=True)
-        sampled = work / "sampled-replay.json"
-        run("verification/sampled/038_fast_gaussian/replay.py", DATA / "sampled.json", proposal,
-            "--bits", "7680", "--workers", args.workers, "--output", sampled)
-        print("Recomputing the scalar Gaussian errors.", flush=True)
-        scalars = work / "scalars-replay.json"
-        run("verification/scalars/044_rational_quadrature_defects/defects.py", sampled,
-            "--bits", "4256", "--workers", args.workers, "--output", scalars)
-    result = final_replay(sampled, scalars, work / "final-replay.json", args.bits)
-    lo, hi = (Fraction(result["decimal_" + side]) for side in ["lower", "upper"])
-    elo, ehi = (Fraction(expected["decimal_" + side]) for side in ["lower", "upper"])
+        witness=assemble_witness(args.work/'witness.json.gz')
+        raw_path=args.work/'sampled.json'
+        command=[sys.executable,str(ROOT/'verification/replay.py'),str(CERT/'sampled.json'),
+            str(witness),'--output',str(raw_path),'--workers',str(args.workers)]
+        if args.bits is not None:
+            command+=['--bits',str(args.bits)]
+        subprocess.run(command,check=True)
+    arithmetic(endpoint,args.work,args.full or args.recompute_scalars,raw_path,
+               max(8192,args.bits or 0))
+    print(f"Verified interval width {endpoint['decimal_interval_width']}; "
+          f"{endpoint['common_decimal_places']} common decimal places.")
     if args.full:
-        assert elo <= lo <= hi <= ehi, "Recomputed interval does not establish the published endpoints"
-        print("Full recomputation completed and establishes the published interval.")
+        print('The large products, Laplace projections, and scalar stages were recomputed from the saved exact trial.')
+    elif args.recompute_scalars:
+        print('All scalar stages were recomputed using the saved large-product and Laplace-projection enclosures.')
     else:
-        assert (lo, hi) == (elo, ehi), "The final rational endpoints did not reproduce"
-        print("Final interval calculation reproduced both rational endpoints (762 common decimal places).")
-        print("The saved large-product and quadrature records were used as inputs; this was not a full replay.")
+        print('The small resolvent, compression, Gram aggregation, lift, and tail were recomputed using saved large-product, scalar-defect, and Peano-cell enclosures.')
 
 
-if __name__ == "__main__":
+if __name__=='__main__':
     main()

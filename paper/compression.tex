@@ -1,0 +1,104 @@
+\subsection{A compression bound for the remaining singular values}
+\label{sec:compression}
+
+Select disjoint subsets of the sampled coordinates. Each set may be
+one retained integer, a block of retained integers, or all the nodes
+on a counting cell. If such a set
+$I$ has total weight $m_I=\sum_{i\in I}w_i$, define
+\[
+ (p_I)_i=
+ \begin{cases}
+ \sqrt{w_i/m_I},&i\in I,\\
+ 0,&i\notin I.
+ \end{cases}
+\]
+These vectors are orthonormal. Let $P_{\rm r}$ and $P_{\rm c}$ collect
+any two such families, for rows and columns respectively, and put
+$\mathcal C=P_{\rm r}^TBP_{\rm c}$. Its entries are
+\begin{equation}\label{eq:average-compression}
+ \mathcal C_{IJ}
+ =\frac{1}{\sqrt{m_Im_J}}
+   \sum_{i\in I}\sum_{j\in J}w_iw_j\,a(c_i,c_j).
+\end{equation}
+
+\begin{lemma}\label{lem:compressed-mass}
+Let $W$ be a real matrix with as many rows as $\mathcal C$ has columns, and let
+$k$ be its number of columns. Put
+\[
+ \varepsilon_W=\norm{W^TW-I}_{\HS},
+\]
+and let
+\[
+ \theta_1\geq\cdots\geq\theta_k\geq0
+\]
+be the eigenvalues of $(\mathcal CW)^T\mathcal CW$. Then
+\begin{equation}\label{eq:mass}
+ \sum_{j\geq3}\sigma_j(B)^2
+ \ \geq\ \frac{1}{1+\varepsilon_W}\sum_{j=3}^k\theta_j
+ =:m_\perp .
+\end{equation}
+An empty sum is zero.
+\end{lemma}
+
+\begin{proof}
+The singular-value variational principle gives
+$\sigma_j(\mathcal C)\leq\sigma_j(B)$, because $P_{\rm r}$ and
+$P_{\rm c}$ are isometries. Also
+$\sigma_j(\mathcal CW)\leq\norm W\,\sigma_j(\mathcal C)$ and
+$\norm W^2\leq1+\varepsilon_W$. Squaring these inequalities and
+summing over $j=3,\ldots,k$ proves the result.
+\end{proof}
+
+In the computation, $W$ has exact dyadic entries. Interval arithmetic
+encloses $\varepsilon_W$ and the eigenvalues, whose ordering is checked
+by disjoint intervals. Substituting nonnegative lower endpoints for
+$\theta_j$ and an upper endpoint for $\varepsilon_W$ in
+\eqref{eq:mass} gives a certified lower bound for the sum.
+If $0<l\leq s=\norm B$ is already known, the upper bound $F$ for
+$\norm B_{\HS}^2$ gives
+\begin{equation}\label{eq:compression-gap}
+ \sigma_2(B)\leq\beta:=(F-l^2-m_\perp)^{1/2}.
+\end{equation}
+The calculation checks that the radicand is nonnegative and that
+$\mu>\beta$.
+
+We enclose the entries in \eqref{eq:average-compression} by Gaussian
+rules of smaller order on the selected cells. Write $I_a$ for counting
+measure on $[a,2a-1]$, $G_a$ for its sampled rule, and $R_a$ for an
+auxiliary Gaussian rule. Define
+\[
+ e_a=(I_a-G_a)(t-\tfrac12)^{-2},\qquad
+ f_a=(I_a-R_a)(t-\tfrac12)^{-2}.
+\]
+Both errors are nonnegative. An exactly represented integer block has
+$G_a=I_a$ and $e_a=0$.
+
+For either variable, with the other argument at least one, the
+factorization of the kernel gives
+\[
+ \left|\frac{d^n}{dt^n}a(t,y)\right|,
+ \left|\frac{d^n}{dt^n}a(y,t)\right|
+ \leq 2(n+1)!(t-\tfrac12)^{-n-2}.
+\]
+Indeed, both kernel orientations are twice a product of two
+reciprocals whose shifts have real part at least $-1/2$.
+Leibniz's rule proves the displayed inequality. The positive Gaussian
+Peano kernel therefore gives, uniformly in the other argument,
+\[
+ |(I_a-G_a)a|\leq2e_a,\qquad
+ |(I_a-R_a)a|\leq2f_a,\qquad
+ |(G_a-R_a)a|\leq2(e_a+f_a).
+\]
+For two selected cells, positivity and their exact masses give
+\begin{align}
+ |(G_aG_b-R_aR_b)a|
+ &\leq2b(e_a+f_a)+2a(e_b+f_b),\label{eq:compression-error}\\
+ G_aG_b-R_aR_b
+ &=(G_a-R_a)G_b+R_a(G_b-R_b).\nonumber
+\end{align}
+The entry enclosure is the auxiliary double sum, with the error in
+\eqref{eq:compression-error}, divided by $\sqrt{ab}$. With one
+singleton coordinate, the corresponding allowance is
+$2(e_a+f_a)/\sqrt a$. Singleton-to-singleton entries are exact kernel
+values. Each error bound remains valid when $e_a$ is replaced by any
+certified upper bound.

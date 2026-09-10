@@ -1,35 +1,48 @@
 {
-  "originating_calculation": {
-    "completed": true,
-    "record": "sampled.json",
-    "final_product_bits": 7168,
-    "far_terms": 1300,
-    "nodes": 178781
+  "default_verification": {
+    "large_operator_products": "read from saved enclosures",
+    "scalar_gaussian_defects": "read from saved enclosures",
+    "peano_cell_bounds": "read saved intervals for 670 cells and 21 batches; intersect each batch with its outward cell sum",
+    "compression_matrix_and_trial": "recomputed with interval arithmetic",
+    "laplace_error_and_small_resolvent": "recomputed with interval arithmetic",
+    "gram_aggregation_lift_tail_and_decimal_rounding": "recomputed"
   },
-  "scalar_quadrature": {
-    "completed": true,
-    "record": "scalars.json",
-    "bits": 4256
+  "scalar_recomputation": "--recompute-scalars also rebuilds all scalar Gaussian defects and Peano cells.",
+  "full_recomputation": "--full rebuilds the Gaussian matrix products and Laplace projections from the exact dyadic witness, then all scalar stages.",
+  "precision_bits": {
+    "large_products": 6656,
+    "scalar_gaussian_defects": 5120,
+    "peano_cells": 1024,
+    "compression": 256,
+    "proxy_error_check": 768,
+    "small_linear_system": 512,
+    "final_transfer": 8192
   },
-  "final_calculation": {
-    "completed_precisions": [
-      8192,
-      4608
-    ],
-    "records": [
-      "final.json",
-      "final-4608.json"
-    ],
-    "identical_rational_endpoints": true
+  "nodes": 267173,
+  "active_gaussian_cells": 670,
+  "normalized_head_coordinates": 1023,
+  "proxy_features_per_side": 49,
+  "compression_rows": 519,
+  "compression_columns": 519,
+  "compression_trial_rank": 16,
+  "validation": {
+    "public_large_product_replay_performed": false,
+    "complete_public_path_tested_on_nodes": 158,
+    "dense_products_check": true,
+    "same_current_decimal_endpoint_reproduced": true,
+    "default_wall_seconds": 2.65,
+    "default_peak_rss_kib": 120068,
+    "complete_small_path_wall_seconds": 1.18,
+    "complete_small_path_peak_rss_kib": 71508
   },
-  "separate_full_replay": {
-    "bits": 6144,
-    "workers": 12,
-    "memory_limit_mib": 98304,
-    "status": "terminated_without_certificate",
-    "kernel_build_seconds": 1831.62,
-    "observed_exit_code": 137,
-    "observed_signal": "SIGKILL",
-    "numerical_result_returned": false
+  "full_recomputation_resources": {
+    "large_memory_machine_required": true,
+    "source_calculation_measured_peak_pss_gib": 71.23,
+    "public_large_replay_memory_measurement": null
+  },
+  "witness_bytes": 388406167,
+  "reference_outputs": {
+    "resolvent.json:computed": "Intermediate intervals quoted in the paper; fresh values are written to work/verified.json.",
+    "lifting.json": "Lift and tail intervals quoted in the paper; fresh values are written to work/verified.json."
   }
 }

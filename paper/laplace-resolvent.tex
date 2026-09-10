@@ -1,0 +1,409 @@
+\subsection{A Laplace approximation and a resolvent bound}
+\label{sec:laplace-resolvent}
+
+Let
+\[
+ r=H_Bq-\mu q,\qquad Q=I-qq^T,\qquad
+ C=QH_BQ\big|_{q^\perp}.
+\]
+The Schur complement gives
+\[
+ s-\mu=\ip r{(s-C)^{-1}r}.
+\]
+We bound this quadratic form using a finite-rank Laplace approximation
+of $B$. The resulting resolvent is evaluated through a linear system
+whose order is twice the approximation rank. The estimates below bound
+the approximation error and the error from evaluating the resolvent
+at a fixed shift.
+
+For $x\geq1$, put
+\[
+ \rho(x)=\sqrt{2x-\tfrac74},\qquad
+ f(x)=x-\tfrac12-\rho(x),\qquad
+ u_x(t)=e^{-xt},\qquad
+ v_x(t)=e^{-(x-1/2)t}\frac{\sinh(\rho(x)t)}{\rho(x)}.
+\]
+Direct integration gives
+\begin{equation}\label{eq:lap-factorization}
+ a(x,y)=2\int_0^\infty u_x(t)v_y(t)\,dt.
+\end{equation}
+Indeed, the denominator of this integral is
+$(x+y-1/2)^2-\rho(y)^2=(x+y-1)^2+x-y+1$.
+Define the sampled vectors
+\[
+ u(t)=(\sqrt{w_i}\,u_{c_i}(t))_i,\qquad
+ v(t)=(\sqrt{w_i}\,v_{c_i}(t))_i.
+\]
+Thus $B=2\int_0^\infty u(t)v(t)^T\,dt$.
+
+We use the logarithmic substitution $t=e^w$ and strip estimates for
+operator quadrature as in Bonito, Lei, and Pasciak
+\cite[\S3]{bonito-lei-pasciak}. The factorization and error constants
+below are derived for the present kernel; the explicit trapezoidal
+bound is Theorem~5.1 of Trefethen and Weideman~\cite{trefethen-weideman}.
+
+Choose $h>0$ and integers $M,L\geq0$. For $-M\leq\ell\leq L$, set
+$t_\ell=e^{\ell h}$ and form the columns
+\[
+ U_\ell^0=\sqrt{2ht_\ell}\,u(t_\ell),\qquad
+ V_\ell^0=\sqrt{2ht_\ell}\,v(t_\ell).
+\]
+Choose a boundary $D_\ell\geq2$ between complete cells of the sampled
+measure, and set the entries with $c_i\geq D_\ell$ to zero in both columns.
+Denote the resulting columns by $U_\ell,V_\ell$. The choice $D_\ell=N+1$
+retains every entry. With $m=M+L+1$, write
+\begin{equation}\label{eq:lap-approximation}
+ \mathcal U=(U_{-M},\ldots,U_L),\qquad
+ \mathcal V=(V_{-M},\ldots,V_L),\qquad
+ \widetilde B=\mathcal U\mathcal V^T.
+\end{equation}
+The rank is at most $m$.
+
+Here and below $\norm{X}_{\mathrm{tr}}$ denotes the nuclear norm, the sum
+of the singular values of a matrix. In particular,
+$\norm{ab^T}_{\mathrm{tr}}=\norm a\norm b$, also for complex vectors.
+The error bound for $B-\widetilde B$ will be an operator-norm bound.
+
+\paragraph{Bounds for the Laplace factors.}
+All sampled nodes belong to $\{1\}\cup[2,\infty)$. On this set,
+\begin{equation}\label{eq:lap-v-bound}
+ 0\leq v_x(t)\leq\min(t,1)e^{-f(x)t},\qquad t>0.
+\end{equation}
+The two bounds follow from
+$\sinh(\rho t)\leq\rho t e^{\rho t}$ and
+$\sinh(\rho t)\leq e^{\rho t}/2$, since $2\rho(x)\geq1$.
+Moreover, $f(1)=0$ and $f(x)\geq(x-2)/3$ for $x\geq2$.
+The latter inequality follows by squaring
+$\rho(x)\leq(4x+1)/6$; the difference of the squares is
+$4(x-2)^2/9$.
+
+For $b>0$, Gaussian quadrature on each cell underestimates
+$e^{-bx}$: its derivative of even order $2p_a$ is positive, so the
+Hermite interpolation remainder is nonnegative. Consequently, for any
+boundary $D$ between complete cells,
+\begin{equation}\label{eq:lap-exponential-sums}
+ \sum_i w_i e^{-bc_i}\leq\frac1{e^b-1},\qquad
+ \sum_{c_i\geq D}w_i e^{-b(c_i-D)}\leq\frac1{1-e^{-b}}.
+\end{equation}
+The same argument applies to the exact singleton cells. Equations
+\eqref{eq:lap-v-bound}--\eqref{eq:lap-exponential-sums} give
+\begin{equation}\label{eq:lap-factor-norms}
+ \norm{u(t)}^2\leq\frac1{e^{2t}-1},\qquad
+ \norm{v(t)}^2\leq\min(t,1)^2
+       \left(1+\frac1{1-e^{-2t/3}}\right).
+\end{equation}
+
+\paragraph{The logarithmic quadrature error.}
+Choose $0<\gamma<2$, $0<d<\pi/2$, and a cell boundary
+$2\leq J\leq n_0+1$, so that the nodes $1,\ldots,J-1$ are exact
+singletons. Define the Hurwitz zeta value
+$\zeta(2,z)=\sum_{k=0}^\infty(k+z)^{-2}$ for $z>0$, and put
+\begin{align}
+ U_\gamma&=\frac14\zeta(2,1-\gamma/2),\qquad
+ \alpha_J=1-\frac1{\rho(J)}>0,\label{eq:lap-angular-u}\\
+ V_{\gamma,J}^{\mathrm{tail}}
+   &=\frac1{4\alpha_J^2}
+       \zeta\left(2,\frac{\gamma+2f(J)}{2\alpha_J}\right),\nonumber\\
+ b_j&=j-\tfrac12+\gamma/2,\qquad
+ I_j(\gamma,d)=\frac1{4\rho(j)^2}
+       \log\frac{b_j^2+\rho(j)^2\tan^2d}{b_j^2-\rho(j)^2},\nonumber\\
+ V_{\gamma,d,J}&=\sum_{j=1}^{J-1}I_j(\gamma,d)
+                 +\sec^2d\,V_{\gamma,J}^{\mathrm{tail}}.
+                 \label{eq:lap-angular-v}
+\end{align}
+Every logarithm has positive numerator and denominator, since
+$b_j>\rho(j)$ for $\gamma>0$.
+
+For $z=\tau(1+i\tan d)$, $\tau>0$, the exact identity
+\[
+ |v_j(z)|^2=e^{-2(j-1/2)\tau}
+   \frac{\cosh(2\rho(j)\tau)-\cos(2\rho(j)\tau\tan d)}{2\rho(j)^2}
+\]
+yields
+\begin{equation}\label{eq:lap-angular-integral}
+ \int_0^\infty e^{-\gamma\tau}|v_j(z)|^2\frac{d\tau}{\tau}
+       = I_j(\gamma,d).
+\end{equation}
+To evaluate it, expand the hyperbolic cosine into exponentials and use
+$\int_0^\infty(e^{-a t}-e^{-b t})\,dt/t=\log(b/a)$ for $a,b>0$.
+The remaining identity
+$\int_0^\infty e^{-a t}(1-\cos(bt))\,dt/t
+=\tfrac12\log(1+b^2/a^2)$ follows by differentiation in $b$.
+
+The function $f$ is convex, and hence
+$f(x)\geq f(J)+\alpha_J(x-J)$ for $x\geq J$.
+Also $|v_x(\tau(1+i\tan d))|\leq\sec d\,v_x(\tau)$, as follows
+from the integral of $\cosh(\rho(x)s)$ along the straight segment
+from $0$ to $z$. Using $v_x(\tau)\leq\tau e^{-f(x)\tau}$ and
+\eqref{eq:lap-exponential-sums}, termwise integration of a positive
+geometric series gives
+\[
+ \int_0^\infty \tau e^{\gamma\tau}\norm{u(\tau)}^2\,d\tau
+       \leq U_\gamma,\qquad
+ \int_0^\infty e^{-\gamma\tau}
+       \norm{v(\tau(1+i\tan d))}^2\frac{d\tau}{\tau}
+       \leq V_{\gamma,d,J}.
+\]
+For $\mathcal G(w)=2e^w u(e^w)v(e^w)^T$, the substitution
+$\tau=e^x\cos d$ and Cauchy--Schwarz therefore imply
+\[
+ \int_{\R}\norm{\mathcal G(x\mathbin{\pm}id)}_{\mathrm{tr}}\,dx
+    \leq 2\sec d\sqrt{U_\gamma V_{\gamma,d,J}}=:M_d.
+\]
+The same bound holds at every smaller absolute angle, since its
+right-hand side increases with $d$. The function $\mathcal G$ is
+analytic in $|\operatorname{Im}w|<\pi/2$ and tends to zero uniformly
+at both ends of each closed narrower strip, by
+\eqref{eq:lap-factor-norms} and the complex comparison above.
+Theorem~5.1 of Trefethen and Weideman~\cite{trefethen-weideman}, applied
+to linear functionals $\Lambda$ satisfying
+$|\Lambda(X)|\leq\norm{X}_{\mathrm{tr}}$, now gives
+\begin{equation}\label{eq:lap-strip-error}
+ \left\|B-2h\sum_{\ell\in\mathbb Z}
+          t_\ell u(t_\ell)v(t_\ell)^T\right\|_{\mathrm{tr}}
+ \leq\delta_{\mathrm{strip}}
+ :=\frac{4\sec d\sqrt{U_\gamma V_{\gamma,d,J}}}
+             {e^{2\pi d/h}-1}.
+\end{equation}
+
+\paragraph{The two omitted ends of the sum.}
+Put $\theta=e^{-h}$ and $t_-=e^{-(M+1)h}$. Choose $0<\varepsilon<1$ and
+define
+\[
+ a_\varepsilon=1-\varepsilon,\qquad
+ b_\varepsilon=\frac12+\frac1{2\varepsilon}-\frac{7\varepsilon}{8}.
+\]
+The identity
+\[
+ f(x)-a_\varepsilon x+b_\varepsilon
+       =\frac\varepsilon2\bigl(\rho(x)-1/\varepsilon\bigr)^2
+\]
+gives a positive entrywise majorant for the omitted terms at
+$t_i=t_-\theta^i$, $i\geq0$:
+\[
+ 2h\sum_{i\geq0}t_i u(t_i)v(t_i)^T
+ \ \leq\ 2h e^{b_\varepsilon t_-}
+       \sum_{i\geq0}t_i^2u(t_i)u(a_\varepsilon t_i)^T.
+\]
+Here the inequality is entrywise. The Gram matrices of the two
+families $t_i u(t_i)$ and $t_i u(a_\varepsilon t_i)$ are bounded
+entrywise by $\mathcal C$ and $\mathcal C/a_\varepsilon$, respectively,
+where
+\[
+ \mathcal C_{ij}=\frac{t_i t_j}{t_i+t_j}.
+\]
+This follows from \eqref{eq:lap-exponential-sums} and
+$(e^s-1)^{-1}\leq s^{-1}$.
+Entrywise domination of nonnegative matrices implies domination of
+their operator norms, by applying the majorant to the absolute value
+of each vector.
+For finite families, the squared norm of their outer-product sum is
+the spectral radius of the product of these two Gram matrices.
+Positivity of all entries and monotonicity of the spectral radius
+give the bound $\norm{\mathcal C}^2/a_\varepsilon$.
+The infinite limit follows because the sums of squared column norms
+are bounded by the summable diagonals of $\mathcal C$ and
+$\mathcal C/a_\varepsilon$; the outer-product sums converge in nuclear
+norm.
+
+The matrix $\mathcal C$ is the Gram matrix of
+$t_i e^{-t_i x}$ in $L^2(0,\infty)$. Splitting the corresponding sum of positive rank-one operators
+after its first $K\geq1$ summands gives
+\[
+ \norm{\mathcal C}\leq\norm{\mathcal C_K}
+               +\frac{t_-\theta^K}{2(1-\theta)}.
+\]
+The Collatz--Wielandt upper ratio bound~\cite{wielandt} applies here.
+Let $p\in\R^K$ have strictly positive entries, and put
+\begin{equation}\label{eq:lap-cauchy-ratios}
+ (D_K)_{ij}=\frac{\theta^{i+j}}{\theta^i+\theta^j},
+ \quad 0\leq i,j<K,\qquad
+ \Lambda_K=\max_{0\leq i<K}\frac{(D_Kp)_i}{p_i}.
+\end{equation}
+The componentwise inequality $D_Kp\leq\Lambda_Kp$ implies
+$\norm{D_K}\leq\Lambda_K$: conjugation by $\diag(p)$ bounds the
+spectral radius by the maximum row sum, and $D_K$ is positive
+semidefinite. Thus the negative end has operator norm at most
+\begin{equation}\label{eq:lap-negative-error}
+ \delta_-=
+ \frac{2h e^{b_\varepsilon t_-}t_-}{\sqrt{a_\varepsilon}}
+       \left(\Lambda_K+\frac{\theta^K}{2(1-\theta)}\right).
+\end{equation}
+
+For the positive end put $t_+=e^{(L+1)h}>1$ and
+\[
+ \mathcal K(t)=
+ \left(\frac{1+(1-e^{-2t/3})^{-1}}{1-e^{-2t}}\right)^{1/2}.
+\]
+Equation~\eqref{eq:lap-factor-norms} gives
+$2\norm{u(t)}\norm{v(t)}\leq2\mathcal K(t)e^{-t}$.
+The function $\mathcal K$ decreases, as does $t e^{-t}$ for $t>1$.
+The first term plus the integral of this decreasing function on the
+logarithmic mesh bounds the positive end in nuclear norm by
+\begin{equation}\label{eq:lap-positive-error}
+ \delta_+=2h\mathcal K(t_+)(t_++1/h)e^{-t_+}.
+\end{equation}
+
+\paragraph{Truncation of the columns.}
+For $t=t_\ell$ and $D=D_\ell$, set
+\begin{align*}
+ n_u(t)^2&=\frac{2ht}{e^{2t}-1},&
+ n_v(t)^2&=2ht\min(t,1)^2
+                  \left(1+\frac1{1-e^{-2t/3}}\right),\\
+ e_u(t,D)^2&=\frac{2ht e^{-2Dt}}{1-e^{-2t}},&
+ e_v(t,D)^2&=\frac{2ht\min(t,1)^2e^{-2(D-2)t/3}}
+                          {1-e^{-2t/3}}.
+\end{align*}
+For $D=N+1$, set both $e_u$ and $e_v$ to zero.
+These quantities bound the full and omitted column norms, by
+\eqref{eq:lap-exponential-sums}--\eqref{eq:lap-factor-norms}.
+Given a tolerance $\tau_{\mathrm f}>0$, a cutoff rule is to take the
+smallest power of two $D\leq N+1$ for which both omitted norm bounds
+are at most $\tau_{\mathrm f}$, using $N+1$ if needed. The individual
+cutoffs $D_\ell$ are recorded with the numerical data.
+Since
+$U_\ell^0(V_\ell^0)^T-U_\ell V_\ell^T
+=(U_\ell^0-U_\ell)(V_\ell^0)^T
+ +U_\ell(V_\ell^0-V_\ell)^T$, their total nuclear-norm error is at most
+\begin{equation}\label{eq:lap-cutoff-error}
+ \delta_{\mathrm{cut}}=
+ \sum_{\ell=-M}^{L}\left[
+ e_u(t_\ell,D_\ell)n_v(t_\ell)
+       +n_u(t_\ell)e_v(t_\ell,D_\ell)\right].
+\end{equation}
+Combining the four estimates, using the operator norm for the negative
+end and the nuclear norm for the other terms, proves
+\begin{equation}\label{eq:lap-total-error}
+ \norm{B-\widetilde B}\leq\delta_{\mathrm{app}}
+ :=\delta_{\mathrm{strip}}+\delta_-+\delta_++\delta_{\mathrm{cut}}.
+\end{equation}
+
+\paragraph{A spectral bound for the compression.}
+With $\beta$ from Section~\ref{sec:compression} and the upper bound
+$u_*$ from Section~\ref{sec:sampled}, define
+\begin{equation}\label{eq:lap-compression}
+ \eta=\frac{R_B}{(\mu-\beta)^2},\qquad
+ \kappa=\beta+(u_*-\beta)\eta.
+\end{equation}
+Then $\lambda_{\max}(C)\leq\kappa$. Indeed, for any unit $z\perp q$,
+\eqref{eq:angle} implies $|\ip z{q_1}|^2\leq\eta$.
+The spectral bound on $q_1^\perp$ therefore gives
+$\ip z{H_Bz}\leq\beta+(s-\beta)|\ip z{q_1}|^2\leq\kappa$.
+The calculation below requires $\kappa<\mu$.
+
+Form $\widetilde H=\left(\begin{smallmatrix}
+0&\widetilde B\\\widetilde B^T&0\end{smallmatrix}\right)$ and
+$C_0=Q\widetilde H Q|_{q^\perp}$. Then
+$\norm{C-C_0}\leq\delta_{\mathrm{app}}$.
+Choose an exact shift $\xi>\kappa+\delta_{\mathrm{app}}$ and set
+\begin{equation}\label{eq:lap-resolvent-data}
+ v_0=(\xi-C_0)^{-1}r,\qquad
+ \phi_0=\ip r{v_0},\qquad
+ \nu_L=\norm{(v_0)_L}^2,\quad \nu_R=\norm{(v_0)_R}^2.
+\end{equation}
+The subscripts $L,R$ denote the two coordinate halves of the dilation.
+
+\paragraph{Evaluation by a small linear system.}
+Put
+\[
+ Z=\diag(\mathcal U,\mathcal V),\qquad
+ \mathcal J=\begin{pmatrix}0&I_m\\I_m&0\end{pmatrix},\qquad
+ G_0=Z^TZ=\diag(G_U,G_V),\qquad w=Z^Tq.
+\]
+Thus $\widetilde H=Z\mathcal JZ^T$.
+Choose an exact positive scale $\alpha$, and let $g=Z^Tr/\alpha$.
+Solve the system of order $2m$
+\begin{equation}\label{eq:lap-woodbury-system}
+ (\xi\mathcal J-G_0+ww^T)z=g,\qquad \sigma=w^Tz.
+\end{equation}
+The Woodbury identity~\cite[(3)]{hager} on $q^\perp$ gives
+\begin{equation}\label{eq:lap-woodbury-value}
+ v_0=\frac{r+\alpha(Zz-q\sigma)}{\xi},\qquad
+ \phi_0=\frac{R_B+\alpha^2g^Tz}{\xi}.
+\end{equation}
+With $W=QZ$ one has $W^TW=G_0-ww^T$ and
+$C_0=W\mathcal JW^T$. Substitution of
+\eqref{eq:lap-woodbury-system} into \eqref{eq:lap-woodbury-value}
+gives $(\xi-C_0)v_0=r$, proving the formula.
+To check nonsingularity, suppose $(\xi\mathcal J-W^TW)z=0$
+with $z\ne0$. Then $Wz\ne0$, and $C_0Wz=\xi Wz$, contradicting
+$\lambda_{\max}(C_0)\leq\kappa+\delta_{\mathrm{app}}<\xi$.
+
+Define the squared residuals of the two singular-vector equations
+\[
+ \mathcal R_L=\norm{B\widehat y-\mu\widehat x}^2,
+ \qquad
+ \mathcal R_R=\norm{B^T\widehat x-\mu\widehat y}^2.
+\]
+Since $q=(\widehat x,\widehat y)/\sqrt2$, the exact relations are
+\[
+ \norm{q_L}^2=\norm{q_R}^2=\tfrac12,\qquad
+ \norm{r_L}^2=\mathcal R_L/2,\quad
+ \norm{r_R}^2=\mathcal R_R/2,\qquad
+ \ip{r_L}{q_L}=\ip{r_R}{q_R}=0.
+\]
+The two vanishing inner products both equal
+$(\widehat x^TB\widehat y-\mu)/2$.
+Expanding the two norms in \eqref{eq:lap-woodbury-value} now yields
+\begin{align}
+ \xi^2\nu_L&=\frac{\mathcal R_L}{2}
+  +\alpha^2\left(2g_L^Tz_L+z_L^TG_Uz_L
+              -2\sigma w_L^Tz_L+\frac{\sigma^2}{2}\right),
+              \label{eq:lap-directional-norms}\\
+ \xi^2\nu_R&=\frac{\mathcal R_R}{2}
+  +\alpha^2\left(2g_R^Tz_R+z_R^TG_Vz_R
+              -2\sigma w_R^Tz_R+\frac{\sigma^2}{2}\right).
+              \nonumber
+\end{align}
+Thus $G_U,G_V,w,g,\mathcal R_L,\mathcal R_R$ determine
+$\phi_0,\nu_L,\nu_R$. Interval arithmetic encloses the solution of
+\eqref{eq:lap-woodbury-system} and evaluates
+\eqref{eq:lap-woodbury-value} and \eqref{eq:lap-directional-norms}.
+
+\paragraph{The singular-value enclosure.}
+Define
+\begin{align}
+ e_1&=2\delta_{\mathrm{app}}\sqrt{\nu_L\nu_R},&
+ e_2&=\frac{\delta_{\mathrm{app}}^2(\nu_L+\nu_R)}{\xi-\kappa},\label{eq:lap-resolvent-errors}\\
+ e_{\mathrm{shift}}&=
+  \frac{R_B|\xi-\mu|}{(\min(\xi,\mu)-\kappa)^2},&
+ e_{\mathrm{nl}}&=\frac{R_B^2}{(\mu-\kappa)^3}.\nonumber
+\end{align}
+Then
+\begin{equation}\label{eq:lap-resolvent-enclosure}
+ \mu+\phi_0-e_1-e_{\mathrm{shift}}-e_{\mathrm{nl}}
+ \ \leq s\leq
+ \mu+\phi_0+e_1+e_2+e_{\mathrm{shift}}.
+\end{equation}
+
+To prove this, write $E=C-C_0$ and
+$F_C(t)=\ip r{(t-C)^{-1}r}$ for $t>\kappa$.
+Two successive resolvent identities give
+\[
+ F_C(\xi)=\phi_0+\ip{v_0}{Ev_0}
+                   +\ip{Ev_0}{(\xi-C)^{-1}Ev_0}.
+\]
+The last term is nonnegative and at most $e_2$.
+Since $v_0\perp q$, the middle term is the quadratic form of
+$H_B-\widetilde H$. Its diagonal blocks vanish, so
+\[
+ |\ip{v_0}{Ev_0}|=
+ |2\ip{(v_0)_L}{(B-\widetilde B)(v_0)_R}|
+ \leq e_1.
+\]
+Also $|F_C'(t)|\leq R_B/(t-\kappa)^2$, which bounds
+$|F_C(\xi)-F_C(\mu)|$ by $e_{\mathrm{shift}}$.
+The Schur complement of $s-C$ in $s-H_B$ gives
+$s-\mu=F_C(s)$. Positivity and monotonicity of $F_C$ imply
+\[
+ 0\leq F_C(\mu)-(s-\mu)
+ \leq\frac{(s-\mu)R_B}{(\mu-\kappa)^2}
+ \leq\frac{R_B^2}{(\mu-\kappa)^3}=e_{\mathrm{nl}},
+\]
+which proves \eqref{eq:lap-resolvent-enclosure}.
+
+Intersect \eqref{eq:lap-resolvent-enclosure} with
+$[\mu,u_*]$ and call the result $[l_B,u_B]$.
+In interval arithmetic, positive error terms are bounded upward and
+positive denominators downward; the full enclosure of $\mu$ is
+retained in both endpoints.

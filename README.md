@@ -1,68 +1,95 @@
 # A rigorous interval for the Trefethen operator norm
 
-This repository gives a rigorous interval for the ℓ² operator norm of the
-matrix in Trefethen's third challenge problem,
+This repository gives a computer-assisted enclosure of the ℓ² operator norm
+of the matrix in Trefethen's third challenge problem,
 
 $$
 A_{jk}=\left(\binom{j+k-1}{2}+j\right)^{-1},\qquad j,k\geq1.
 $$
 
-The [exact endpoints](certificate/endpoints.json) have **762 common decimal
-places** and differ by **1.78492467114 × 10⁻⁷⁶³**. The
+The [exact endpoints](certificate/endpoints.json) have **870 common decimal
+places** and differ by **1.97338654216 × 10⁻⁸⁷¹**. The
 [decimal prefix](certificate/digits.txt) begins 1.27422415282122818821…
 
-The [paper source](paper/main.tex) gives the proof using Gaussian quadrature,
-singular-value residual bounds, and an explicit correction for the infinite
-tail. It also gives parameter choices, error and cost estimates, and references.
-The [certificate data](certificate/) accompany the paper.
-The three directories under [verification/](verification/) preserve the source
-versions used for the product, quadrature, and final calculations.
+The [paper](paper/main.tex) proves the enclosure by bounding the norm of a
+sampled matrix, comparing it with a finite integer section, and estimating
+the omitted tail. It gives the quadrature, Laplace approximation, and
+residual estimates used in these steps, followed by the numerical
+parameters and cost model.
 
-## Repeat the final interval calculation
+The [certificate](certificate/) contains the numerical inputs and exact
+endpoints. The [verification programs](verification/) and pinned Python
+environment accompany those data.
+The `computed` section of `certificate/resolvent.json` and the contents
+of `certificate/lifting.json` give the intermediate intervals quoted
+in the paper. Fresh values are written to `work/verified.json` by the
+verification command below.
 
-From the root of a writable checkout on Linux, with Python 3.14 and
-[uv](https://docs.astral.sh/uv/), run:
+## Verify the interval
+
+From the root of a writable Linux checkout, with
+[uv](https://docs.astral.sh/uv/) installed, run:
 
 ```sh
 uv run --frozen python verify.py
 ```
 
-This checks certificate and source hashes and the exact endpoints, then
-repeats the final interval calculation using the saved
-[matrix–vector product bounds](certificate/sampled.json) and
-[scalar quadrature errors](certificate/scalars.json).
-A successful run reproduces both rational endpoints and writes the result to
-`work/final-replay.json`. For file-integrity and rational endpoint checks
-alone, add `--integrity-only`.
+This checks file integrity, reconstructs the small compression and Laplace
+approximation bounds, solves the resolvent system, combines the Gram
+bounds for all 670 cells in 21 batches, and evaluates the finite and
+infinite-tail corrections.
+All numerical bounds use outward interval arithmetic. The command reads
+the saved large-product, scalar-quadrature, and cell-Gram enclosures and
+reproduces both exact rational endpoints in `work/verified.json`. A recorded
+run took 2.65 seconds with peak resident memory of about 117 MiB.
 
-## Recompute from the supplied trial vectors
+To check only file integrity and the exact decimal representation, run:
 
-Full recomputation uses the supplied exact trial pair and configuration to
-reconstruct the Gaussian quadrature rules, recompute the matrix–vector
-products and residual bounds, recompute the scalar quadrature errors, and
-apply the final bounds.
+```sh
+uv run --frozen python verify.py --integrity-only
+```
 
-The original calculation completed. A separate attempt to recompute the
-matrix–vector products at 6,144 bits with 12 workers was terminated by SIGKILL
-under a 96 GiB memory limit.
-No separate full recomputation has completed; a sufficient memory budget
-for the command below has not been established. The
-[verification status](certificate/verification-status.json) lists the completed
-stages, and the paper reports the original run's timings and memory measurements.
+## Recompute numerical inputs
+
+To reconstruct the scalar Gaussian errors and all cell Gram bounds while
+using the saved large-product and Laplace-column enclosures, run:
+
+```sh
+uv run --frozen python verify.py --recompute-scalars
+```
+
+This writes the recomputed data and final verification result to `work/`.
+
+The exact saved trial vectors are included in a 388 MB compressed archive,
+split into eight files. Full recomputation reconstructs the Gaussian rules,
+repeats the enclosed matrix products and projections onto the Laplace
+columns, and recomputes every scalar stage:
 
 ```sh
 uv run --frozen python verify.py --full --workers 16
 ```
 
-The product and scalar quadrature stages use 7,680 and 4,256 bits, respectively.
-`--workers` sets their process count and defaults to 1; additional workers
-can increase peak memory. `--bits` changes only the final calculation's
-precision, which defaults to 8,192 bits. A successful full run produces an
-interval contained in the published interval and writes its records to `work/`.
+The default product precision is 6,656 bits. `--workers` controls the large
+product's process count and defaults to one; `--bits` changes its precision.
+Full mode rejoins the archive in `work/witness.json.gz`, requiring another
+388 MB of disk space, and writes the fresh product record to
+`work/sampled.json`. A successful recomputation produces an interval
+contained in the published one.
 
-The trial vectors occupy a 234 MB compressed archive split into five files.
-Every verification mode checks their individual and combined hashes;
-`--full` also rejoins them in `work/`, requiring another copy of the archive.
+The recorded large calculation took 6,744.80 seconds on a cloud allocation
+of 16 CPUs and 96 GiB, with peak aggregate proportional set size (PSS) of
+71.23 GiB. Additional workers can increase peak memory use. A full
+267,173-node repeat with the public program has not been run. Its complete
+path was tested on a 158-node example, including independent dense-product
+checks. That check can be repeated with:
+
+```sh
+uv run --frozen python verification/self_test.py
+```
+
+The [verification status](certificate/verification-status.json) lists the
+inputs and computations in each mode, their precisions, and the completed
+checks.
 
 ## Build the paper
 
@@ -74,5 +101,6 @@ tectonic --outdir dist paper/main.tex
 ```
 
 The output is `dist/main.pdf`. The
-[repository workflow](https://github.com/epicycloids/trefethen-constant/actions/workflows/paper.yml) runs the default
-verification command and builds the PDF.
+[repository workflow](https://github.com/epicycloids/trefethen-constant/actions/workflows/paper.yml)
+verifies the interval and builds the PDF, available as the `trefethen-paper`
+artifact of a successful run.
