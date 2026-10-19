@@ -1,8 +1,8 @@
 # A rigorous interval for the Trefethen operator norm
 
 This repository contains the manuscript, certificate data, and verification
-programs for a computer-assisted enclosure of the $\ell^2(\mathbb{N})$
-operator norm $T = \|A\|_{\ell^2 \to \ell^2}$ of the infinite matrix in
+programs for a computer-assisted enclosure of the $`\ell^2(\mathbb{N})`$
+operator norm $`T = \|A\|_{\ell^2 \to \ell^2}`$ of the infinite matrix in
 Problem 3 of Trefethen's hundred-digit challenge,
 
 $$
@@ -10,7 +10,7 @@ A_{jk} = \left(\binom{j+k-1}{2} + j\right)^{-1}
        = \frac{2}{(j+k-1)^2 + j - k + 1}, \qquad j, k \ge 1.
 $$
 
-The certified rational endpoints $L \le T \le U$ in
+The certified rational endpoints $`L \le T \le U`$ in
 [`certificate/endpoints.json`](certificate/endpoints.json) share **870
 digits after the decimal point** and differ by
 
@@ -24,42 +24,42 @@ The shared 870-digit decimal prefix is in
 
 ## Method
 
-The [paper](paper/main.tex) proves $L \le T \le U$ in three stages, with all
+The [paper](paper/main.tex) proves $`L \le T \le U`$ in three stages, with all
 numerical bounds evaluated in outward real and complex interval arithmetic:
 
 1. **Norm of a sampled quadrature matrix.**
-   On a finite section of order $N = 2^{680} - 1$, we keep an initial prefix
+   On a finite section of order $`N = 2^{680} - 1`$, we keep an initial prefix
    of integers with weight one and discretize the remaining dyadic blocks
-   $[a, 2a - 1] \cap \mathbb{N}$ by Gaussian quadrature rules for counting
-   measure constructed from Hahn polynomials. This compresses $A_N$ to a
-   symmetrically weighted matrix $B_{ij} = \sqrt{w_i}\,a(c_i, c_j)\sqrt{w_j}$
-   of order $n = 267{,}173$. To enclose $s = \|B\|_2$ from unit trial vectors
-   without requiring a residual of order $10^{-435}$, we express $s - \mu$
+   $`[a, 2a - 1] \cap \mathbb{N}`$ by Gaussian quadrature rules for counting
+   measure constructed from Hahn polynomials. This compresses $`A_N`$ to a
+   symmetrically weighted matrix $`B_{ij} = \sqrt{w_i}\,a(c_i, c_j)\sqrt{w_j}`$
+   of order $`n = 267{,}173`$. To enclose $`s = \|B\|_2`$ from unit trial vectors
+   without requiring a residual of order $`10^{-435}`$, we express $`s - \mu`$
    through the Schur-complement resolvent on the orthogonal complement of the
-   trial vector and approximate $B$ in operator norm by a low-rank
-   Laplace-transform quadrature sum $\widetilde{B} = \mathcal{U}\mathcal{V}^T$.
+   trial vector and approximate $`B`$ in operator norm by a low-rank
+   Laplace-transform quadrature sum $`\widetilde{B} = \mathcal{U}\mathcal{V}^T`$.
    The approximate resolvent is evaluated through a small Woodbury linear
-   system, using an isometric block compression of $B$ to bound $\sigma_2(B)$.
+   system, using an isometric block compression of $`B`$ to bound $`\sigma_2(B)`$.
 2. **Comparison with the integer section.**
    Evaluating the kernel at integer arguments against the unit singular
-   vectors of $B$ extends them to a trial vector $z = (Uy, Vx)/\sqrt{2}$ for
-   the dilation of $A_N$. The single-variable quadrature difference
-   $g = \|z\|^2 - s^2$ is larger than the target interval width and is
+   vectors of $`B`$ extends them to a trial vector $`z = (Uy, Vx)/\sqrt{2}`$ for
+   the dilation of $`A_N`$. The single-variable quadrature difference
+   $`g = \|z\|^2 - s^2`$ is larger than the target interval width and is
    therefore enclosed with sign on each dyadic cell using the Gaussian Peano
    kernel, the Genocchi–Hermite simplex representation of four-factor
    reciprocal derivatives, and scalar quadrature errors evaluated from the
    cell's Jacobi continued fraction. Combining this enclosure with
    Bernstein-ellipse bounds for the two-variable quadrature error and lifted
-   residual encloses $s_N = \|A_N\|_2$ by the Kato–Temple inequality.
+   residual encloses $`s_N = \|A_N\|_2`$ by the Kato–Temple inequality.
 3. **Correction for the infinite tail.**
-   Extending the unit singular vectors of $A_N$ by zero to $\ell^2(\mathbb{N})$,
-   a second-order Schur-complement expansion on the dilation $H$ of $A$
-   expresses $T - s_N$ in terms of the squared norm $R = \|r\|^2 \asymp N^{-3}$
-   and quadratic form $J = \langle r, Hr\rangle \asymp N^{-4}$ of the tail
-   residual, with an explicit $O(N^{-5})$ remainder. Expanding the tail
-   entries through order $j^{-3}$ encloses $R$ and $J$ from the transported
-   $\ell^1$ sums and first moments of the finite singular vectors, leaving an
-   overall tail uncertainty of order $(\log N)^2 N^{-5}$.
+   Extending the unit singular vectors of $`A_N`$ by zero to $`\ell^2(\mathbb{N})`$,
+   a second-order Schur-complement expansion on the dilation $`H`$ of $`A`$
+   expresses $`T - s_N`$ in terms of the squared norm $`R = \|r\|^2 \asymp N^{-3}`$
+   and quadratic form $`J = \langle r, Hr\rangle \asymp N^{-4}`$ of the tail
+   residual, with an explicit $`O(N^{-5})`$ remainder. Expanding the tail
+   entries through order $`j^{-3}`$ encloses $`R`$ and $`J`$ from the transported
+   $`\ell^1`$ sums and first moments of the finite singular vectors, leaving an
+   overall tail uncertainty of order $`(\log N)^2 N^{-5}`$.
 
 ## Repository layout
 
@@ -133,7 +133,7 @@ uv run --frozen python verify.py --full --workers 16
 
 Here `--workers` sets the process count (default `1`) and `--bits` changes the
 product precision (default `6656`). A successful recomputation produces an
-interval contained in $[L, U]$.
+interval contained in $`[L, U]`$.
 
 The completed 267,173-node product and projection calculation recorded in
 `certificate/sampled.json` took 6,744.80 seconds (plus 5.06 seconds for the
