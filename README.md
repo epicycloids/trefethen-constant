@@ -122,3 +122,8 @@ arithmetic, which Appendix A describes but does not derive line by line.
 The first 5,419 places are also certified by the stage before the last, and
 shorter prefixes by the ten stages before that, each at its own sizes. The
 places after them rest on the last stage alone.
+
+## License
+
+The note and the other prose are under CC BY 4.0, and the programs and data
+under the MIT License. `LICENSE` says which files are which.
