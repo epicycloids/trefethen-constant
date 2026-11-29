@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[section]{placeins}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\newcommand{\reals}{\mathbf{R}}
+\newcommand{\nats}{\mathbf{N}}
+\newcommand{\half}{\tfrac{1}{2}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Ten thousand digits of Trefethen's third constant}
+\author{}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Problem 3 of Trefethen's hundred-digit challenge asks for the norm of the
+infinite matrix whose entries are $1, 1/2, 1/3, \ldots$ arranged along
+antidiagonals.  The published record is 273 digits, from 2004.  We describe a
+computation that encloses the norm in an interval of width
+$8.5\times 10^{-10050}$, which fixes its first 10,048 decimal places.  The
+norm is the root of a scalar function, obtained by eliminating all but one
+coordinate of an eigenvalue problem.  To evaluate the function, the method
+keeps an initial segment of the index set, replaces the rest by a half line, and
+eliminates the half line analytically.  We develop the method from this plan
+down to the arithmetic, separating what makes it work from what makes it fast
+and from what certifies it, and we end with some statistics of the digits.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/scalar}
+\input{sections/outline}
+\input{sections/junction}
+\input{sections/tail}
+\input{sections/solving}
+\input{sections/scale}
+\input{sections/certificate}
+\input{sections/digits}
+\input{sections/statistics}
+
+\appendix
+\input{sections/bounds}
+\input{sections/appendix}
+\input{sections/references}
+
+\end{document}

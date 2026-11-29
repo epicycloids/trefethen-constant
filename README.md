@@ -1,163 +1,124 @@
-# A rigorous interval for the Trefethen operator norm
+# Ten thousand digits of Trefethen's third constant
 
-This repository contains the manuscript, certificate data, and verification
-programs for a computer-assisted enclosure of the $`\ell^2(\mathbb{N})`$
-operator norm $`T = \|A\|_{\ell^2 \to \ell^2}`$ of the infinite matrix in
-Problem 3 of Trefethen's hundred-digit challenge,
+Problem 3 of Trefethen's hundred-digit challenge (2002) asks for the norm of
+the infinite matrix
 
-$$
-A_{jk} = \left(\binom{j+k-1}{2} + j\right)^{-1}
-       = \frac{2}{(j+k-1)^2 + j - k + 1}, \qquad j, k \ge 1.
-$$
-
-The certified rational endpoints $`L \le T \le U`$ in
-[`certificate/endpoints.json`](certificate/endpoints.json) share **870
-digits after the decimal point** and differ by
-
-$$
-U - L = 1.97338654216 \times 10^{-871}, \qquad
-T = 1.274224152821228188212340639725\ldots
-$$
-
-The shared 870-digit decimal prefix is in
-[`certificate/digits.txt`](certificate/digits.txt).
-
-## Method
-
-The [paper](paper/main.tex) proves $`L \le T \le U`$ in three stages, with all
-numerical bounds evaluated in outward real and complex interval arithmetic:
-
-1. **Norm of a sampled quadrature matrix.**
-   On a finite section of order $`N = 2^{680} - 1`$, we keep an initial prefix
-   of integers with weight one and discretize the remaining dyadic blocks
-   $`[a, 2a - 1] \cap \mathbb{N}`$ by Gaussian quadrature rules for counting
-   measure constructed from Hahn polynomials. This compresses $`A_N`$ to a
-   symmetrically weighted matrix $`B_{ij} = \sqrt{w_i}\,a(c_i, c_j)\sqrt{w_j}`$
-   of order $`n = 267{,}173`$. To enclose $`s = \|B\|_2`$ from unit trial vectors
-   without requiring a residual of order $`10^{-435}`$, we express $`s - \mu`$
-   through the Schur-complement resolvent on the orthogonal complement of the
-   trial vector and approximate $`B`$ in operator norm by a low-rank
-   Laplace-transform quadrature sum $`\widetilde{B} = \mathcal{U}\mathcal{V}^T`$.
-   The approximate resolvent is evaluated through a small Woodbury linear
-   system, using an isometric block compression of $`B`$ to bound $`\sigma_2(B)`$.
-2. **Comparison with the integer section.**
-   Evaluating the kernel at integer arguments against the unit singular
-   vectors of $`B`$ extends them to a trial vector $`z = (Uy, Vx)/\sqrt{2}`$ for
-   the dilation of $`A_N`$. The single-variable quadrature difference
-   $`g = \|z\|^2 - s^2`$ is larger than the target interval width and is
-   therefore enclosed with sign on each dyadic cell using the Gaussian Peano
-   kernel, the Genocchi–Hermite simplex representation of four-factor
-   reciprocal derivatives, and scalar quadrature errors evaluated from the
-   cell's Jacobi continued fraction. Combining this enclosure with
-   Bernstein-ellipse bounds for the two-variable quadrature error and lifted
-   residual encloses $`s_N = \|A_N\|_2`$ by the Kato–Temple inequality.
-3. **Correction for the infinite tail.**
-   Extending the unit singular vectors of $`A_N`$ by zero to $`\ell^2(\mathbb{N})`$,
-   a second-order Schur-complement expansion on the dilation $`H`$ of $`A`$
-   expresses $`T - s_N`$ in terms of the squared norm $`R = \|r\|^2 \asymp N^{-3}`$
-   and quadratic form $`J = \langle r, Hr\rangle \asymp N^{-4}`$ of the tail
-   residual, with an explicit $`O(N^{-5})`$ remainder. Expanding the tail
-   entries through order $`j^{-3}`$ encloses $`R`$ and $`J`$ from the transported
-   $`\ell^1`$ sums and first moments of the finite singular vectors, leaving an
-   overall tail uncertainty of order $`(\log N)^2 N^{-5}`$.
-
-## Repository layout
-
-- [`paper/`](paper/) — LaTeX source of the manuscript (`main.tex`,
-  `compression.tex`, `laplace-resolvent.tex`, `gram-correction.tex`, and
-  `interval.tex`).
-- [`verify.py`](verify.py) and [`verification/`](verification/) — Verification
-  entry point, interval arithmetic modules, and the 158-node self-test
-  (`verification/self_test.py`).
-- [`certificate/`](certificate/) — Numerical certificate data:
-  - [`endpoints.json`](certificate/endpoints.json) and
-    [`digits.txt`](certificate/digits.txt): exact rational endpoints and
-    870-digit prefix.
-  - [`sampled.json`](certificate/sampled.json) and
-    [`witness.json`](certificate/witness.json): dyadic quadrature schedule,
-    enclosed trial products and Laplace projections, and manifest for the
-    eight-part 388 MB archive of exact dyadic trial vectors.
-  - [`compression.json`](certificate/compression.json) and
-    [`resolvent.json`](certificate/resolvent.json): isometric compression
-    inputs, Laplace approximation parameters, and intermediate resolvent
-    intervals quoted in the paper.
-  - [`scalars.json`](certificate/scalars.json),
-    [`gram.json`](certificate/gram.json), and
-    [`lifting.json`](certificate/lifting.json): scalar quadrature errors,
-    cell Gram enclosures (670 cells in 21 batches), and intermediate lift and
-    tail intervals quoted in the paper.
-  - [`integrity.json`](certificate/integrity.json) and
-    [`verification-status.json`](certificate/verification-status.json):
-    SHA-256 checksums, precisions, and recorded verification checks.
-
-## Verify the interval
-
-From the root of a writable Linux checkout with
-[`uv`](https://docs.astral.sh/uv/) installed, run:
-
-```sh
-uv run --frozen python verify.py
+```
+1     1/2   1/4   1/7  ...
+1/3   1/5   1/8   ...
+1/6   1/9   ...
+1/10  ...
 ```
 
-This checks all SHA-256 digests, recomputes the compression and Laplace
-approximation bounds, solves the small resolvent system, intersects and sums
-the 670 cell Gram bounds across all 21 batches, evaluates the finite-section
-lift and infinite-tail bounds, and reproduces both exact rational endpoints in
-`work/verified.json`. A recorded run took 2.65 seconds with peak resident
-memory of about 117 MiB.
+whose entry in row `j` and column `k` is `1/(binom(j+k-1, 2) + j)`. The norm is
 
-To verify only file integrity, multi-part archive hashes, and the decimal
-representation of the endpoints, run:
-
-```sh
-uv run --frozen python verify.py --integrity-only
+```
+1.27422 41528 21228 18821 23406 39725 07809 94724 ...
 ```
 
-## Optional recomputation of certificate inputs
+The published record is 273 digits, from 2004. This repository contains the
+first 10,048 decimal places, the programs that certify them, and a note that
+explains the method.
 
-To recompute the scalar Jacobi quadrature errors and all 670 cell Gram bounds
-while using the saved large-product and Laplace-projection enclosures, run:
+## The result
 
-```sh
-uv run --frozen python verify.py --recompute-scalars
+The file `digits/enclosure.json` holds two rational numbers, each written with
+10,070 decimal places, and the norm lies between them. They differ by
+8.5 × 10⁻¹⁰⁰⁵⁰ and agree to 10,048 decimal places. Those places are in
+`digits/decimal.txt`. The two files are copies of `enclosure.json` and
+`digits.txt` in `certified/records/stage-10030/`, the records of the last
+stage of the computation.
+
+## What is here
+
+`note/` is the note, *Ten thousand digits of Trefethen's third constant*
+(`note/note.pdf`). Read it first. It develops the method from a one-paragraph
+idea down to the arithmetic, and says what is proved and what is not.
+
+`minimal/` is the method in two hundred lines. `minimal.py` does what Sections
+4 to 6 of the note describe; it computes 50 digits in twelve seconds and 100
+in two minutes. `experiments.py` measures how many digits each truncation
+parameter buys and writes the data behind Figures 2 and 3 of the note.
+
+`certified/` is the computation that produced the enclosure: the same method
+with fast summation, a bridge of quadrature panels, and a bound on every
+approximation. Its `README.md` explains how to build and run it.
+`certified/records/` holds the records of the run: for each of its twelve
+stages, the parameters, the enclosures of the scalar function and of its
+slope with every error term, the resulting interval, and the logs.
+
+`digits/` holds the enclosure and what it certifies: the decimal places, the
+binary and hexadecimal digits, and the partial quotients of the continued
+fraction. A digit or a quotient is listed only if both ends of the enclosure
+agree on it and on everything before it.
+
+`statistics/` holds the programs behind the last section of the note: digit
+statistics in twelve bases, the continued fraction, integer relations that the
+norm provably does not satisfy, and the sum of the ten answers of the
+challenge.
+
+## Checking the result
+
+There are four ways to check the digits, in increasing order of effort.
+
+1. Compare with the 273 digits published by Bornemann, Laurie, Wagon and
+   Waldvogel, at
+   `https://www-m3.ma.tum.de/bornemann/challengebook/Chapter3/sol3_273.txt`.
+
+2. Run the short program. It shares no code with the certified computation.
+
+   ```
+   uv sync
+   uv run python minimal/minimal.py 100
+   ```
+
+3. Run one small certified stage, which takes a few seconds once the two
+   native libraries are built (see `certified/README.md`).
+
+   ```
+   make -C certified
+   uv run python certified/check.py
+   ```
+
+4. Rerun the whole chain of stages, from the ten-digit seed `1.2742241528` to
+   the final enclosure. The chain is deterministic and reproduces
+   `digits/enclosure.json` exactly. It needs about 150 GB of memory, and on
+   20 threads it took 11 hours.
+
+   ```
+   uv run python certified/chain.py runs/chain --threads 20
+   ```
+
+## Rebuilding the derived files
+
+```
+uv sync --group analysis
+uv run python statistics/expansions.py     # digits/binary.txt, hexadecimal.txt, continued-fraction.txt
+uv run python statistics/tests.py          # statistics/results.json
+uv run python statistics/relations.py      # statistics/relations.json
+uv run python statistics/tau.py            # statistics/tau.txt
+uv run python minimal/experiments.py       # note/data/*.dat
+uv run python note/digit_table.py          # the appendix of the note
+tectonic note/note.tex                     # or pdflatex, twice, in note/
 ```
 
-To reproduce the entire calculation from the exact trial vectors—reassembling
-`work/witness.json.gz` (388 MB), reconstructing the Hahn Gaussian rules,
-repeating the 6,656-bit matrix-free products and Laplace column projections,
-and recomputing every scalar stage—run:
+## Requirements
 
-```sh
-uv run --frozen python verify.py --full --workers 16
-```
+Python 3.12 or later with `python-flint` 0.9.0, as pinned in `pyproject.toml`
+and `uv.lock`. The statistics also use `mpmath`. The certified computation
+needs a C++17 compiler with OpenMP, and the GMP and FLINT libraries.
 
-Here `--workers` sets the process count (default `1`) and `--bits` changes the
-product precision (default `6656`). A successful recomputation produces an
-interval contained in $`[L, U]`$.
+## What is proved
 
-The completed 267,173-node product and projection calculation recorded in
-`certificate/sampled.json` took 6,744.80 seconds (plus 5.06 seconds for the
-Laplace projections) on a 16-CPU, 96 GiB cloud allocation, with peak aggregate
-proportional set size (PSS) of 71.23 GiB. The complete recomputation code path,
-including independent dense-product checks, is tested on a 158-node problem by:
+The proof of the enclosure is computer-assisted. A program evaluates the final
+quantities with a bound attached to every approximation, and Appendix A of
+the note derives the inequalities it evaluates. Section 8 of the note explains
+how the bounds combine, and describes four checks that do not depend on them.
 
-```sh
-uv run --frozen python verification/self_test.py
-```
+Two things are taken on trust. The first is that the programs do what the
+note says they do. The second is the allowance for rounding in the fixed-point
+arithmetic, which Appendix A describes but does not derive line by line.
 
-A full 267,173-node repeat through `verify.py --full` has not been run; see
-[`certificate/verification-status.json`](certificate/verification-status.json)
-for the complete summary of inputs and checks.
-
-## Build the paper
-
-With [Tectonic](https://tectonic-typesetting.github.io/) 0.15.0 installed:
-
-```sh
-mkdir -p dist
-tectonic --outdir dist paper/main.tex
-```
-
-The output is `dist/main.pdf`. The
-[repository workflow](https://github.com/epicycloids/trefethen-constant/actions/workflows/paper.yml)
-verifies the interval and builds the PDF artifact on each run.
+The first 5,419 places are also certified by the stage before the last, and
+shorter prefixes by the ten stages before that, each at its own sizes. The
+places after them rest on the last stage alone.

@@ -1,0 +1,420 @@
+\section{The bounds behind the certificate}\label{s-bounds}
+
+This appendix derives the inequalities that the certified program evaluates.
+It follows the order of \S\ref{s-certificate}: norms, the value of $g$ on a
+mesh, the two changes of measure, the tail, the far series, roundoff, and the
+slope.  Throughout, $1.2\leq\lambda\leq1.3$ and $C-L\geq50$, as the program
+checks.
+
+\subsection{Measures and norms}
+
+Three measures occur.  Counting measure $\mu$ defines the problem.  The
+junction measure $\hat\mu$ of \S\ref{s-junction} has the weights $w_k$ at
+the integers up to $C+L$ and is Lebesgue measure on $[b,\infty)$.  The mesh
+measure $\tilde\mu$ is $\hat\mu$ with Lebesgue measure on the bridge $[b,J)$
+replaced by the panel rule.
+
+All three are dominated by one positive measure.  Let $\eta$ consist of
+Lebesgue measure on $[b,\infty)$, the panel nodes with their weights, and, at
+each integer $k$ within $L$ of the junction, the mass $|w_k-1|$ if $k\leq C$
+and $|w_k|$ if $k>C$.  The support of $\eta$ lies above $C-L$.  We call a
+signed measure $\nu$ \emph{admissible} if $|\nu|\leq\mu+\eta$.  The three
+measures above are admissible, and so is every measure on the segments
+joining them.  For an admissible $\nu$, the operator $H_\nu$ is \eqref{e-H}
+with $\nu$ in place of $\mu$, acting on $L^2(|\nu|)$; the operator
+$\bar H_\nu$, the vector $h_\nu$, and the function $g_\nu$ are defined from
+it as in \S\ref{s-scalar}.  In this notation the functions $g$, $\hat g$, and
+$\tilde g$ of \S\ref{s-certificate} are $g_\mu$, $g_{\hat\mu}$, and
+$g_{\tilde\mu}$.
+
+\begin{lemma}\label{l-mass}
+For every $L$ the corrections at the junction have total mass at most
+$(1-2/\pi)/2<0.182$.
+\end{lemma}
+
+\begin{proof}
+The correction is $\sum_{i\leq L}\gamma_i\delta^{2i-1}$, and the coefficients
+of $\delta^{2i-1}$ have absolute sum $2^{2i-1}$.  So the mass is at most
+$\half\sum_i|\gamma_i|4^i$.  In the notation of the proof of
+Lemma~\ref{l-junction}, $|\gamma_i|=\int\omega(t)t^{-i}dt$, so
+$\sum_i|\gamma_i|4^i=4\int\omega(t)\,dt/(t-4)=4G(-4)$, and
+$G(-4)=1/4-1/(2\pi)$, because at $\zeta=2i$ we have
+$2\sinh^{-1}(\zeta/2)=i\pi$.
+\end{proof}
+
+\begin{lemma}\label{l-hs}
+Let $\eta_k=\int x^{-k}d\eta(x)$.  For every admissible $\nu$,
+\[
+\int\!\!\int a(x,y)^2\,d|\nu|(x)\,d|\nu|(y) \;\leq\;
+\frac{\pi^2}{6}+\frac{32}{3}\,\eta_3+\eta_2^2 .
+\]
+The norm of $H_\nu$ is at most the square root of this bound, and the norm of
+$\bar H_\nu$ at most the square root of the bound less one.
+\end{lemma}
+
+\begin{proof}
+If $x+y\geq6$ then $a(x,y)\leq4/(x+y)^2$, because the denominator in
+\eqref{e-kernel} exceeds $(x+y)^2-3(x+y)\geq(x+y)^2/2$.  Split each $|\nu|$
+into its parts below $\mu$ and below $\eta$.  The lattice against itself
+gives $\pi^2/6$.  The lattice against $\eta$, twice, gives at most
+$2\int\sum_n16(x+n)^{-4}d\eta(x)\leq(32/3)\,\eta_3$, and $\eta$ against itself
+gives at most $\eta_2^2$, since $(x+y)^4\geq16x^2y^2$.  An integral operator
+is bounded by the $L^2$ norm of its kernel, which gives the bound for
+$H_\nu$.  Removing the pinned row removes at least $a(1,1)^2=1$.
+\end{proof}
+
+The program computes upper bounds for $\eta_2$ and $\eta_3$ and checks that
+the bound of the lemma is less than $1.3^2$, that it is less than $1+0.9^2$,
+and that $\eta_2<1$.  It follows that for every admissible $\nu$ the inverse
+of $\lambda-\bar H_\nu$ exists and has norm less than $1/(1.2-0.9)<4$, and
+that the solution $z_\nu=(1,(\lambda-\bar H_\nu)^{-1}h_\nu)$ has norm less
+than $5$.
+
+\subsection{The value on a mesh}
+
+For a function $z$ with pinned coordinate $1$ write
+\[
+E_\nu(z)=\int z^T(\lambda z-H_\nu z)\,d\nu .
+\]
+
+\begin{lemma}\label{l-four}
+Let $\nu$ be admissible, let $z$ have pinned coordinate $1$, and let
+$R=\int|\lambda z-H_\nu z|^2d|\nu|$, the integral omitting the pinned
+coordinate.  Then $|g_\nu(\lambda)-E_\nu(z)|\leq 4R$.
+\end{lemma}
+
+\begin{proof}
+The identity \eqref{e-trial} holds for the bilinear form
+$\int f_1^Tf_2\,d\nu$, with respect to which $H_\nu$ is symmetric:
+$E_\nu(z)-g_\nu(\lambda)=\int r^T(\lambda-\bar H_\nu)^{-1}r\,d\nu$, where $r$
+is the residual.  The integral is at most
+$\|r\|\,\|(\lambda-\bar H_\nu)^{-1}r\|\leq4\|r\|^2$ in $L^2(|\nu|)$.
+\end{proof}
+
+This is the term $4R$ of \eqref{e-value}, with $\nu=\tilde\mu$.  The trial
+vector of the program lives on the mesh.  The lemma is applied to its
+extension to the tail by the exact solution there; the extension has no
+residual on the tail, and $E_\nu$ and $R$ reduce to the sums over the mesh
+that the program forms with the mesh operator.
+
+\subsection{Changing the measure}
+
+\begin{lemma}\label{l-path}
+Let $\nu_0$ and $\nu_1$ be admissible and equal at the pinned point, and for
+$0\leq\vartheta\leq1$ let $\nu_\vartheta=(1-\vartheta)\nu_0+\vartheta\nu_1$.
+Let $z_\vartheta=(u_\vartheta,v_\vartheta)$ be the solution for
+$\nu_\vartheta$, extended to all $x>0$ by
+$\lambda z_\vartheta(x)=\int K(x,y)z_\vartheta(y)\,d\nu_\vartheta(y)$.  Then
+\[
+g_{\nu_1}(\lambda)-g_{\nu_0}(\lambda)
+= -\lambda\int_0^1\!\!\int \bigl(u_\vartheta(x)^2+v_\vartheta(x)^2\bigr)\,
+d(\nu_1-\nu_0)(x)\,d\vartheta .
+\]
+\end{lemma}
+
+\begin{proof}
+By \eqref{e-trial}, $g_\nu(\lambda)=E_\nu(z_\nu)$, and $E_\nu$ is stationary
+at $z_\nu$ with respect to changes of $z$ that keep the pinned coordinate.  Hence
+the derivative of $g_{\nu_\vartheta}$ in $\vartheta$ is the derivative of
+$E_{\nu_\vartheta}(z)$ at fixed $z=z_\vartheta$.  Writing
+$E_\nu(z)=\lambda\int|z|^2d\nu-\int\!\!\int z(x)^TK(x,y)z(y)\,d\nu(x)d\nu(y)$
+and $\dot\nu=\nu_1-\nu_0$, that derivative is
+\[
+\lambda\int|z_\vartheta|^2d\dot\nu-2\int z_\vartheta(x)^T
+\Bigl(\int K(x,y)z_\vartheta(y)\,d\nu_\vartheta(y)\Bigr)d\dot\nu(x)
+= -\lambda\int|z_\vartheta|^2d\dot\nu .
+\]
+The solution $z_\vartheta$ depends differentiably on $\vartheta$ because the
+inverse of $\lambda-\bar H_{\nu_\vartheta}$ is a Neumann series that converges
+uniformly in $\vartheta$.
+\end{proof}
+
+\subsection{The junction}
+
+\begin{lemma}\label{l-density}
+Let $y\geq1$.  As functions of $x$, both $a(x,y)$ and $a(y,x)$ are Laplace
+transforms $\int_0^\infty e^{-sx}\kappa(s)\,ds$ with
+$|\kappa(s)|\leq2s\,e^{(3-y)s/2}$.
+\end{lemma}
+
+\begin{proof}
+Each is $2/((x-p)(x-p'))$.  For $a(x,y)$ the poles are
+$-y+\half\pm\half\sqrt{8y-7}$, and for $a(y,x)$ they are
+$-y+\tfrac32\pm\tfrac{i}{2}\sqrt{8y-1}$.  In both cases the real parts are at
+most $(3-y)/2$.  The transform of $2/((x-p)(x-p'))$ is
+$2(e^{ps}-e^{p's})/(p-p')$, which is $2s$ times an average of $e^{qs}$ over
+the segment from $p'$ to $p$.
+\end{proof}
+
+\begin{proposition}\label{p-junction}
+$|g_{\hat\mu}(\lambda)-g_\mu(\lambda)|\leq 20000\,B(C-L-5,\,2L+2)/2^{2L+2}$.
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{l-path} with $\nu_0=\mu$ and $\nu_1=\hat\mu$.  The
+difference $\hat\mu-\mu$ is the error of the junction rule, and it involves
+only points above $C-L$.
+
+Each component of $z_\vartheta$ is a Laplace transform.  By the equation that
+extends $z_\vartheta$ and Lemma~\ref{l-density}, its density is at most
+\[
+\frac{2s\,e^{3s/2}}{\lambda}\Bigl(e^{-s/2}+\|z_\vartheta\|\,
+\Bigl(\int e^{-ys}d|\nu_\vartheta|(y)\Bigr)^{1/2}\Bigr)
+\leq 20\,(s+\sqrt s)\,e^{3s/2},
+\]
+using $\|z_\vartheta\|<5$ and $\int e^{-ys}d|\nu_\vartheta|\leq2/s+1/5$; the
+last bound adds the lattice, the half line, and the corrections of
+Lemma~\ref{l-mass}.  The density of a product is the convolution of the
+densities, so $u_\vartheta^2+v_\vartheta^2$ has density at most
+$800\,s\,(s+\sqrt s)^2e^{3s/2}\leq10^4e^{5s}$.
+
+By Lemma~\ref{l-junction} the junction rule errs on $e^{-sx}$ by at most
+$e^{-s(C-L)}(1-e^{-s})^{2L+1}/(24\cdot4^L)$.  The integral of
+$e^{5s}\,e^{-s(C-L)}(1-e^{-s})^{2L+1}$ over $s>0$ is the Beta function
+$B(C-L-5,\,2L+2)$.  So integrating against the density and multiplying by
+$\lambda\leq1.3$,
+\[
+|g_{\hat\mu}-g_\mu|\leq\frac{1.3\times10^4}{24\cdot4^L}\,B(C-L-5,\,2L+2),
+\]
+which is less than the stated bound.
+\end{proof}
+
+\subsection{The bridge}
+
+Let the bridge have $p$ panels $[\ell,64\ell)$, each carrying a rule with $n$
+nodes that has positive weights and is exact for polynomials of degree less
+than $n$ in $\log x$.  Put $\theta=\sinh^{-1}(4.6/\log 64)$, $\rho=e^\theta$,
+$k=\cos1.15$, and $x_{\min}=b\exp(-\half(\cosh\theta-1)\log 64)$.
+
+\begin{proposition}\label{p-bridge}
+If $3/x_{\min}+2/x_{\min}^2<k^2/2$, then
+\[
+|g_{\tilde\mu}(\lambda)-g_{\hat\mu}(\lambda)|
+\leq 6\,p\,\log 64\;\frac{2\,(24/k^2)^2}{x_{\min}}\;\frac{\rho^{-n}}{1-\rho^{-1}} .
+\]
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{l-path} with $\nu_0=\hat\mu$ and $\nu_1=\tilde\mu$.  On one
+panel, with $x=\ell\exp(\half(1+\psi)\log 64)$ and $-1\leq\psi\leq1$, the
+difference of the two measures applied to a function $f$ is $\log 64$ times
+the error of the rule for $\varphi(\psi)=xf(x)$, normalized to total weight
+one.  A rule with positive weights that is exact for polynomials of degree
+less than $n$ errs by at most twice the distance from $\varphi$ to those
+polynomials in the maximum norm.  If $\varphi$ is analytic and bounded by
+$\Phi$ in the Bernstein ellipse of parameter $\rho$, the ellipse with foci
+$\pm1$ and semi-axes summing to $\rho$, that distance is at most
+$2\Phi\rho^{-n}/(1-\rho^{-1})$~\cite[Thm.~8.2]{Tre13}.
+
+It remains to bound $\varphi$ for $f=u_\vartheta^2+v_\vartheta^2$.  The
+ellipse has $|\mathrm{Im}\,\psi|\leq\sinh\theta$, so its points correspond to
+complex $x$ with $|\arg x|\leq2.3$ and $|x|\geq x_{\min}$.  For such $x$ and
+$y>0$, $|x+y|\geq k(|x|+y)$, and the hypothesis then gives
+$|a(x,y)|\leq4/(k^2(|x|+y)^2)$ for the continued kernel, in either order of
+its arguments.  The equation that extends $z_\vartheta$ continues it
+analytically to these $x$, and by the Cauchy--Schwarz inequality,
+$(|x|+y)^2\geq4|x|y$, $\|z_\vartheta\|<5$, and
+$\int y^{-2}d|\nu_\vartheta|<\pi^2/6+\eta_2<3$, each component is at most
+$24/(k^2|x|)$ in absolute value.  Hence $|\varphi|\leq2(24/k^2)^2/x_{\min}$.
+The factor $6$ covers the two factors of two and $\lambda\leq1.3$.
+\end{proof}
+
+Here $\log_{10}\rho=0.41$, so the proposition certifies $0.41$ digits per
+node.  The strip $|\arg x|\leq2.3$ is narrower than the true region of
+analyticity, whose half-width is close to $\pi$ for large $x$, and the rule is
+not a Gauss rule, which would gain twice the rate from the same strip.  This
+is why the panels carry many more nodes than the $1.4$ digits per node of
+Figure~\ref{f-bridge} would suggest.
+
+\subsection{The tail}
+
+\begin{lemma}\label{l-factorization}
+Let $F(t,x)$ satisfy \eqref{e-factor} for $t\geq J$, and suppose the operator
+$V$ on functions on $[J,\infty)$ with kernel $F(t,x)/\lambda$ for $x<t$, and
+zero otherwise, has norm less than one.  Then on the half line
+$\lambda-K=\lambda(I-V)^T(I-V)$, and the operator \eqref{e-S} has the kernel
+\eqref{e-correction}.
+\end{lemma}
+
+\begin{proof}
+For $x<t$ the kernel of $\lambda(V+V^T-V^TV)$ at $(t,x)$ is
+$F(t,x)-\lambda^{-1}\int_t^\infty F(t',t)^TF(t',x)\,dt'$, which is $K(t,x)$ by
+\eqref{e-factor}; the case $x>t$ follows by symmetry.  For a retained point
+$x$, \eqref{e-factor} says $(I-V^T)F(\cdot,x)=K(\cdot,x)$.  So
+$H_{\mathrm{re}}(\lambda-H_{\mathrm{ee}})^{-1}H_{\mathrm{er}}$ has the kernel
+$\lambda^{-1}\int_J^\infty F(t,x)^TF(t,y)\,dt$.
+\end{proof}
+
+In the next two lemmas the norm of a matrix-valued function of the ratio
+$\xi$ is the maximum of its spectral norm over the ratios that occur, and
+$J\geq25/4$.
+
+\begin{lemma}\label{l-majorant}
+The tail factors satisfy $\sum_m\|F_m\|\,(4/25)^m\leq6$.  Consequently the
+expansion converges for $t>25/4$ and its sum satisfies \eqref{e-factor}, the
+operator $V$ of Lemma~\ref{l-factorization} has norm less than one, and for
+$t\geq J$ the terms beyond order $M$ contribute at most $6\,(25/(4J))^{M+1}$
+to $t^2F(t,x)$.
+\end{lemma}
+
+\begin{proof}
+In the recurrence \eqref{e-rows} the multipliers $(1+3\xi)/(1+\xi)^2$ and
+$(3+\xi)/(1+\xi)^2$ are at most $3$ and $1/(1+\xi)^2$ is at most $1$.  So
+$\|K_m\|\leq3\|K_{m-1}\|+2\|K_{m-2}\|$, and with $q=4/25$,
+$\sum_m\|K_m\|q^m\leq2/(1-3q-2q^2)<4.27$.  In \eqref{e-recursion} the
+integral of $\theta^{m+1}$ is at most $1/3$, so $X=\sum_m\|F_m\|q^m$
+satisfies $X\leq4.27+(q/3\lambda)X^2$, and by induction on its partial sums
+$X$ stays below the smaller root of the corresponding equation, which is
+$5.73$.  The series converges absolutely for $t>25/4$, so it may be
+substituted in \eqref{e-factor} term by term.  Since $\|F(t,x)\|\leq6t^{-2}$,
+the kernel of $V$ has $L^2$ norm at most $\sqrt6/(\lambda J)<1$.
+\end{proof}
+
+\begin{lemma}\label{l-perturbation}
+Let the kernel rows be replaced by polynomials whose defects in the recurrence
+\eqref{e-rows} have maximum norms summing, with the weights $J^{-m}$, to
+$\Delta$, and let the recursion be carried out with total rounding error
+$\varepsilon$ in the same norm.  Let
+$e_0=\Delta/(1-3/J-2/J^2)+\varepsilon$.  If $e_0<0.01$ and
+$13/(3\lambda J)<\half$, then for $t\geq J$ the computed factor differs from
+$t^2F(t,x)$ by at most $e=2e_0+6(25/(4J))^{M+1}$, and if $e<0.1$ each value
+of the correction \eqref{e-response} is in error by at most $5e/J^3$.
+\end{lemma}
+
+\begin{proof}
+The errors of the rows satisfy the recurrence \eqref{e-rows} with the defects
+as forcing terms, so their weighted sum is at most $\Delta/(1-3/J-2/J^2)$.
+Let $d_m$ be the weighted sum of the errors of the factors up to order $m$.
+Subtracting the exact recursion from the computed one, and using that both
+sums of norms are at most $6+d_{m-1}$, gives
+$d_m\leq e_0+(12+d_{m-1})d_{m-1}/(3\lambda J)$.  By induction $d_m\leq2e_0<1$:
+if $d_{m-1}\leq2e_0$ then $d_m\leq e_0+\half d_{m-1}\leq2e_0$.  Adding the
+remainder of Lemma~\ref{l-majorant} gives $e$.  In \eqref{e-correction} the
+integrand is a product of two factors of norm at most $6$, with errors $e$,
+and $\int_J^\infty t^{-4}dt=1/(3J^3)$; this gives
+$(12e+e^2)/(3\lambda J^3)\leq5e/J^3$.
+\end{proof}
+
+The program measures $\Delta$, as described in \S\ref{s-certificate}.  Each
+entry of $SWz$ inherits the error $5e/J^3$ times $\sum_i|w_iz_i|$.
+
+\subsection{The far series}
+
+\begin{lemma}\label{l-far}
+Let the target $x\geq1$ lie in the octave $[2^r,2^{r+1})$.  For sources
+$y\geq2^{r+4}$ the kernel, in either order of its arguments, is $y^{-2}$
+times a power series in $2^{r+4}/y$.  If $r\geq4$, then for sources
+$y<2^{r-3}$ it is a power series in $y/2^{r-3}$.  In both series the
+coefficient of the $j$th power is at most $(j+1)\,0.2^{\,j}$ times that of
+the zeroth.
+\end{lemma}
+
+\begin{proof}
+As a function of the source the kernel is $2/((y-p)(y-p'))$.  For $a(x,y)$
+the poles have modulus $\sqrt{x^2-x+2}$, and for $a(y,x)$ they have moduli
+$x-\half\pm\sqrt{2x-7/4}$.  For $x\geq16$ all of these are at least $5x/8$,
+with equality at $x=16$, and for $x\geq1$ all are at most $1.6x$.  So in the
+first series $|p/y|\leq1.6x/(8x)=0.2$, and in the second
+$|y/p|\leq(x/8)/(5x/8)=0.2$.  The coefficients of
+$1/((1-\alpha)(1-\alpha'))$ in powers of two variables of modulus at most $q$
+are bounded by $(j+1)q^j$.
+\end{proof}
+
+Summing the neglected terms with $q=0.201$ gives the bound
+$16\,\|Wz\|_1\,(k+2)\,q^{k+1}/(1-q)^2$ for series cut after $k$ terms, where
+$\|Wz\|_1=\sum_i|w_iz_i|$; the constant covers the zeroth coefficients.
+
+For most targets the poles are closer to $x$ than the lemma's bounds, and the
+program cuts their series sooner.  It bounds the ratio of a target's series by
+a number $q'$, from the position of the target in its octave, and keeps the
+fraction $f$ of the $k$ terms shown in Table~\ref{t-fractions}.  Since
+$q'^{\,f}<0.201$ in every case, the remainder is no larger than that of $k$
+terms at ratio $0.201$.  The entry for $0.134$ is why the program uses $0.201$
+and not $0.2$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrr}
+\toprule
+ratio at most $q'$ & 0.067 & 0.080 & 0.100 & 0.115 & 0.134 & 0.150 & 0.170 \\
+fraction $f$ & 0.600 & 0.640 & 0.700 & 0.745 & 0.800 & 0.850 & 0.910 \\
+$q'^{\,f}$ & 0.1975 & 0.1986 & 0.1995 & 0.1996 & 0.2003 & 0.1994 & 0.1994 \\
+\bottomrule
+\end{tabular}
+\caption{The fractions of the far series kept for targets whose series
+converge faster than the worst case.}
+\label{t-fractions}
+\end{table}
+
+\subsection{Roundoff}
+
+The certified program does its long arithmetic with integers that represent multiples of
+$2^{-B}$.  Let $e_F$ and $e_H$ be the units $2^{-B}$ of the tail and of the
+kernel sums, and let $K$ bound the sum of the absolute values of all the
+coefficients of the tail factors; the program computes $K$ from the longest
+coefficient stored.  Errors arise in four ways: divisions and shifts truncate
+toward zero; conversions to fixed point round down; in the recursion for the
+factors, low words of both operands of a product are dropped while their
+combined effect stays below $1/64$ of a unit; and the polynomial of the tail's
+correction \eqref{e-response} is evaluated only up to the degree at which its
+terms fall below a unit.  The program adds three allowances for them.
+
+In the recursion for the factors, each coefficient is a sum of at most
+$8(M+1)$ products of a factor coefficient and a moment, and each moment is a
+sum of quotients truncated once.  The accumulated error of all the
+coefficients is at most a small multiple of $(K^2+(M+1)K+(P+1)(M+1))\,e_F$.
+The program allows $16\,(1+K)^2(P+1)(M+1)\,e_F$.
+
+In the kernel sums, the direct part loses less than one unit per source, and
+the far series are summed by a backward recurrence whose two coefficients
+have absolute values summing to less than $\half$, so that it does not
+amplify the errors of the moments by more than two.  An entry loses a few
+units more than the number of points $N$.  The program allows
+$30\,(N+1)(k+5)\,e_H$, where $k$ is the number of terms of the far series.
+
+In applying the tail, the largest error comes from the factor $1/(\lambda
+J^3)$ in \eqref{e-response}, which is itself truncated and multiplies a sum
+as large as $K^2\|Wz\|_1$.  The moments, the two contractions with the
+factors, and the evaluation of the polynomial add smaller terms.  The program
+allows $150\,(1+K)^2(1+\|Wz\|_1)(N+P+M+k+6)^3(e_F+e_H)$.  It also adds twice
+the error of converting the vector $Wz$ to fixed point, because every entry
+of $S$ is at most $2$ in absolute value.
+
+These three allowances are described here and not itemized line by line.
+They exceed the counts by wide margins.  In the last stage the allowance for
+the recursion reaches an entry of $SWz$ about 120 orders of magnitude below
+the total error of Table~\ref{t-budget}, and the allowance for the kernel
+sums about 30 orders below it; the third is of the same size as the total.
+
+\subsection{The slope}
+
+The slope $g'(\lambda_0)$ is computed for the mesh, from the trial vector, as
+the sum of $\int|z|^2d\tilde\mu$ and the tail term of \S\ref{s-scale}.  Three
+errors are added to its radius.
+
+The tail term is computed from the factors $F_m$ and from
+$D_m=-\lambda\,\partial F_m/\partial\lambda$.  Differentiating
+\eqref{e-recursion} gives a linear recursion for the $D_m$ whose forcing
+terms are products of two factors.  The argument of Lemma~\ref{l-majorant}
+gives $\sum_m\|D_m\|(4/25)^m<4$, and that of Lemma~\ref{l-perturbation},
+under the hypothesis $25/(3\lambda J)<\half$, bounds the error of the computed
+$D_m$ by twice the sum of its own rounding and the error $e$ of the factors,
+plus the remainder.  The program uses these bounds, with allowances for
+rounding of the same kind as in the value (constants 64, 500, and 100), and
+these too are described rather than derived.
+
+The trial vector is not the exact solution $z^\star$ of the mesh problem.  By
+the bound on the inverse, $\|z-z^\star\|\leq4\sqrt R$.  The slope is a
+quadratic form in the vector whose norm is at most
+$1+\|H_{\mathrm{er}}\|^2\|(\lambda-H_{\mathrm{ee}})^{-1}\|^2<33$, so its error
+is at most $33\,\|z-z^\star\|\,(2\|z\|+\|z-z^\star\|)$.
+
+Finally the slope of the mesh problem is not that of the lattice.  Let
+$\alpha$ be the sum of the junction and bridge bounds, so that
+$|g_{\tilde\mu}-g|\leq\alpha$ on $[1.2,1.3]$.  Both functions have bounded
+second derivatives there, by $2\cdot1.3^2\cdot4^3<217$ and by $12$.  If
+$\lambda_0+\sqrt\alpha\leq1.3$, comparing difference quotients with step
+$\sqrt\alpha$ gives $|g_{\tilde\mu}'(\lambda_0)-g'(\lambda_0)|\leq200\sqrt\alpha$.
+The program checks that $\alpha<10^{-6}$ and $1.21<\lambda_0<1.29$.  Since
+$\alpha$ is about $10^{-10050}$ and the slope is needed to $10^{-4600}$, this
+crude estimate is more than enough.

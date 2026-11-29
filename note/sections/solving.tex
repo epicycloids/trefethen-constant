@@ -1,0 +1,106 @@
+\section{Solving for the norm}\label{s-solving}
+
+\subsection{The finite problem}
+
+The retained points are the integers $x_k=k$ for $k=1,\ldots,N$, with $N=C+L$
+and weights $w_k$.  A function on them with values in $\reals^2$ is a vector
+$z\in\reals^{2N}$, and the operator of \eqref{e-S} acts on it as
+\[
+z \;\mapsto\; S(\lambda)\,Wz, \qquad S(\lambda) = K + T(\lambda), \quad
+W = \operatorname{diag}(w,w) .
+\]
+Here we use the same letters for matrices as for kernels: $K$ is the
+$2N\times 2N$ matrix of the kernel \eqref{e-H} at the retained points, and
+$T(\lambda)$ is that of the correction \eqref{e-response}.  Everything the
+tail contributes is in $T(\lambda)$, which depends on $\lambda$ through the
+factors $1/\lambda$ in \eqref{e-recursion} and \eqref{e-response}.
+
+To evaluate $\hat g$ at a given $\lambda$, compute the tail factors for that
+$\lambda$, form the matrix $\lambda-S(\lambda)W$, and eliminate every
+coordinate but the pinned one: solve the rows other than the pinned row for
+the vector $z$ with pinned coordinate $1$, and read off what is left in the
+pinned row.  That is one linear system of order $2N-1$.
+
+Strictly, the function computed is $\hat g$ only up to the two truncations
+of \S\ref{s-tail}.  We keep the name.
+
+\subsection{Stages}
+
+The tail factors are computed for one value of $\lambda$ at a time, so each
+evaluation of $\hat g$ costs a recursion and a linear solve.  Newton's method
+needs few of them.  Start from a seed $\lambda_0$ with $d$ correct digits,
+evaluate $\hat g$ with sizes chosen for $2d$ digits, take one step, and use
+the result as the next seed with all sizes doubled.  We call one such step a
+\emph{stage}.  The cost is dominated by the last stage or two.
+
+\subsection{The method in two hundred lines}
+
+The program \code{minimal/minimal.py} in the repository does what
+\S\S\ref{s-junction}--\ref{s-solving} describe.  It builds the weights, the
+kernel rows, and the tail factors, forms $S(\lambda)W$ as a dense matrix,
+solves the linear system directly, and takes the slope for Newton's method
+from a difference quotient.  It computes 50 digits of $\sigma$ in twelve
+seconds and 100 in two minutes, in ordinary multiprecision arithmetic.  It
+carries about three times as many digits as it delivers; the reason is the
+monomial basis, and \S\ref{s-scale} returns to it.
+
+Figure~\ref{f-rates} and Table~\ref{t-rates} show how the error depends on
+each of the four truncation parameters.  They were measured with this program
+by evaluating $\hat g$ at the known value of $\sigma$, where it would vanish
+if nothing were truncated, and dividing by the slope.  The parameters $C$,
+$M$, and $P$ each buy digits at a constant rate, close to the rate expected
+from \S\S\ref{s-junction} and~\ref{s-tail}.  The number of corrections $L$
+has an optimum near $0.7\,C$, as Lemma~\ref{l-junction} predicts.  Without
+the corrections, that is with $L=0$, a junction at $C=70$ gives nine digits.
+With $L=48$ it gives 58.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=1.6cm, vertical sep=1.9cm},
+  width=6.6cm, height=4.4cm,
+  ymin=0, ymax=66, ytick={0,20,40,60},
+  ylabel={correct digits}, ylabel style={font=\small},
+  xlabel style={font=\small}, tick label style={font=\footnotesize},
+  every axis plot/.append style={thick, mark size=1.6pt},
+  title style={font=\small, yshift=-1ex},
+]
+\nextgroupplot[xlabel={junction $C$, with $L=C/2$}, title={(a)}]
+\addplot[black, mark=*] table[x=C, y=digits] {data/junction.dat};
+\nextgroupplot[xlabel={corrections $L$, with $C=70$}, title={(b)}]
+\addplot[black, mark=*] table[x=L, y=digits] {data/corrections.dat};
+\nextgroupplot[xlabel={order $M$ of the tail expansion}, title={(c)}]
+\addplot[black, mark=*] table[x=M, y=digits] {data/order-0.dat};
+\nextgroupplot[xlabel={degree $P$ of the polynomials}, title={(d)}]
+\addplot[black, mark=*] table[x=P, y=digits] {data/degree-0.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Correct digits of $\sigma$ as one truncation parameter varies and the
+others are held large, computed with the program \code{minimal/minimal.py}.
+(a)~The junction.  (b)~The corrections at the junction.  (c)~The order of the
+tail expansion and (d)~the degree of the polynomials, both with the junction
+at $C=70$ and $L=45$; these curves level off at 57.6 digits, the error of that
+junction.}
+\label{f-rates}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llcc}
+\toprule
+parameter & setting & expected & observed \\
+\midrule
+junction $C$ & $L=C/2$ & $\half\log_{10}27 = 0.72$ & 0.74 \\
+order $M$ & $J=70.5$ & $\log_{10}(J/2)=1.55$ & 1.59 \\
+degree $P$ & ratios in $[0,1.63]$ & $0.62$ & 0.60 \\
+\bottomrule
+\end{tabular}
+\caption{Digits gained per unit increase of each parameter: the rates of
+\S\S\ref{s-junction} and~\ref{s-tail}, and the slopes of the curves in
+Figure~\ref{f-rates}.}
+\label{t-rates}
+\end{table}
+
+With $M=0$ the tail is represented by the first term of its expansion alone,
+and the junction at $C=70$ then gives six digits.

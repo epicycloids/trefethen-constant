@@ -1,0 +1,95 @@
+\section{Introduction}
+
+In January 2002 Trefethen published ten problems, each with a real number as
+its answer, and offered a prize for the most digits, up to ten per
+problem~\cite{Tre02a}.  The third problem reads:
+\begin{quote}
+The infinite matrix $A$ with entries $a_{11}=1$, $a_{12}=1/2$, $a_{21}=1/3$,
+$a_{13}=1/4$, $a_{22}=1/5$, $a_{31}=1/6$, etc., is a bounded operator on
+$\ell^2$.  What is $\|A\|$?
+\end{quote}
+The matrix is
+\[
+A = \begin{bmatrix}
+1 & 1/2 & 1/4 & 1/7 & \cdots \\
+1/3 & 1/5 & 1/8 & \cdots \\
+1/6 & 1/9 & \cdots \\
+1/10 & \cdots \\
+\vdots
+\end{bmatrix},
+\qquad
+a_{jk} = \frac{1}{\binom{j+k-1}{2}+j},
+\]
+and its norm is
+\[
+\sigma = \|A\| = 1.27422\,41528\,21228\,18821\,23406\,39725\,07809\,94724\,\ldots .
+\]
+We call $\sigma$ Trefethen's third constant.
+
+Ten digits of $\sigma$ were already hard to get.  The norms of the finite
+sections of $A$ converge slowly, and most contestants extrapolated
+them~\cite{Tre02b}.  Bornemann, Laurie, Wagon, and Waldvogel later computed
+nine of the ten answers to 10,002 digits~\cite{BLWW04}.  Problem 3 was the
+exception.  Waldvogel's chapter on it, \emph{How far away is infinity?}, reaches
+273 digits in a computation that took a month, and estimates that the same
+method would need the dominant eigenvalue of a dense matrix of dimension
+$3\times 10^7$ to reach 10,000 digits.  It concludes that ``infinity is too far
+away''~\cite[p.~76]{BLWW04}.  Trefethen had meanwhile added the ten answers
+into one number, $\tau = 1.497258836\ldots$, and wondered ``if anyone will ever
+compute the ten thousandth digit of this fundamental constant''~\cite{Tre02b}.
+The book's web page answers that ``after all of our work, it remains to compute
+the solution of Problem 3 to at least 10,002 digits.  Good luck''~\cite{BLWWweb}.
+
+This note describes a computation of $\sigma$ to 10,048 decimal places.  Its
+result is a pair of rational numbers, $8.5\times 10^{-10050}$ apart, with
+$\sigma$ between them.  The proof is computer-assisted: it consists of the
+output of a program and the inequalities of Appendix~\ref{s-bounds}, which
+the program evaluates.  Section~\ref{s-digits} gives the statement.  The
+digits agree with the 273 published ones.  Combined with the nine published
+answers they give the ten thousandth decimal place of $\tau$, which is 7.
+
+\paragraph{The idea.}
+A section of $A$ of size $k$ has norm $\sigma - O(k^{-3})$, so truncating the
+matrix cannot give more than a few dozen digits.  The singular vectors of $A$
+decay only like $k^{-2}$, and the part of the matrix that truncation discards
+cannot be neglected.  But far from the corner the problem is smooth.  The entries of $A$ are the values at integer points of a rational
+function $a(x,y)$, which for large arguments is a smooth kernel, $2/(x+y)^2$
+to leading order, and the singular vectors are smooth there too.  So we cut
+the index set at a \emph{junction}.  Below the junction we keep the lattice
+of integers.  Above it we replace the lattice by a continuum and sums by
+integrals, and adjust the weights of the integers near the junction; this can
+be done with an error that decreases geometrically as the junction moves out.
+The continuum is still infinite, but an integral operator on a half line
+whose kernel is so regular can be eliminated from the problem analytically.
+Its whole effect on the part we kept is a smooth correction, given by a
+convergent expansion whose terms are computed one after another.  What is
+left is finite.  For 10,048 places the junction is at row 16,651.
+
+\paragraph{Earlier work.}
+The idea of treating the index as a continuous variable is in Waldvogel's
+chapter, in two forms.  Strebel's method replaces the sums $\sum_k a_{jk}x_k$
+by weighted sums over real sample points, using the Euler--Maclaurin formula,
+and gets 16 digits very quickly; its convergence slows beyond about 100
+digits.  The method that produced 273 digits writes the sums as contour
+integrals against $\cot \pi z$ and applies the trapezoidal rule.  Both then
+run the power method on a dense matrix whose size grows with the number of
+digits, and both treat the distant part of the lattice by sampling it.  The
+method here eliminates the distant part instead, and it applies the full
+operator at full precision only once per Newton step.
+
+\paragraph{How the note is organized.}
+Section~\ref{s-scalar} recasts the problem exactly: $\sigma$ is the root of a
+scalar function $g$, obtained by eliminating every coordinate but one from an
+eigenvalue problem, and the elimination can be done one group of coordinates
+at a time, the far ones first.  Section~\ref{s-outline} is an outline.
+Sections~\ref{s-junction}, \ref{s-tail}, and~\ref{s-solving} are the method:
+the junction, the elimination of the half line, and the solution of what
+remains.  A program of two hundred lines does what these three sections
+describe and computes fifty digits in twelve seconds; nothing else is needed
+for the method to work.  Section~\ref{s-scale} describes what was added to
+make ten thousand digits affordable, and \S\ref{s-certificate} what was added
+to certify them; the inequalities behind the certificate are derived in
+Appendix~\ref{s-bounds}.  Section~\ref{s-digits} states the result, and
+\S\ref{s-statistics} looks at the digits themselves.  The programs and the
+data are in the repository that accompanies the note,
+\url{https://github.com/epicycloids/trefethen-constant}.

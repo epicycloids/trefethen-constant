@@ -1,0 +1,158 @@
+\section{From the lattice to a half line}\label{s-junction}
+
+\subsection{What is being summed}
+
+Fix $\lambda$ near $\sigma$ and let $z=(u,v)$ be the vector with pinned
+coordinate $1$ that satisfies every row of $Hz=\lambda z$ except the pinned
+one, so that $g(\lambda)$ is what is left over in that row.  (At
+$\lambda=\sigma$ this is the pair of singular vectors.)  Its equations read
+\[
+\lambda u_j = \sum_{k\geq 1} a(j,k)\,v_k \quad (j\geq2), \qquad
+\lambda v_k = \sum_{j\geq 1} a(j,k)\,u_j .
+\]
+The right-hand sides make sense when $j$ and $k$ are real, so they extend the
+sequences $u$ and $v$ to functions $u(x)$ and $v(y)$ on the positive half
+line.  For large arguments these functions vary slowly; for instance $u(x)$ is
+close to $2(\sum_k v_k)/(\lambda x^2)$.  In each sum, then, the terms beyond
+some index $C$ are samples of a smooth function of the summation index, and
+the sum over them is nearly an integral.
+
+How nearly depends on what kind of smooth function it is.  Here it is a
+superposition of decaying exponentials in the summation index.  The kernel is
+one: completing the square in \eqref{e-kernel} gives
+\[
+a(x,k) = \frac{2}{(k+x-\tfrac32)^2+2x-\tfrac14}
+= \int_0^\infty e^{-sk}\; \frac{2\sin(s\sqrt{2x-1/4})}{\sqrt{2x-1/4}}\,
+e^{-s(x-3/2)}\,ds,
+\]
+and $a(j,y)$ is a similar integral of $e^{-sj}$, with a hyperbolic sine.  The
+functions $u$ and $v$ are sums of such functions, and so are the products
+that appear in the sums above.  A sum or an integral of a superposition can be
+taken one exponential at a time.  So the question is how well an integral,
+with corrections, represents the sum of $e^{-sk}$ over $k>C$.
+
+\subsection{The junction rule}
+
+Let $b=C+\half$ and fix $s>0$.  Both the sum and the integral of $e^{-sx}$
+beyond the junction are elementary:
+\[
+\sum_{k>C} e^{-sk} = \frac{e^{-sb}}{2\sinh(s/2)}, \qquad
+\int_b^\infty e^{-sx}\,dx = \frac{e^{-sb}}{s} .
+\]
+Let $\delta$ be the central difference, $\delta f(x)=f(x+\half)-f(x-\half)$.
+On the exponential it acts as multiplication by $-\zeta$, where
+$\zeta=2\sinh(s/2)$.  In terms of $\zeta$ the two quantities above are
+$e^{-sb}/\zeta$ and $e^{-sb}/(2\sinh^{-1}(\zeta/2))$, and their difference is an
+odd power series in $\zeta$,
+\begin{equation}\label{e-phi}
+\frac{1}{2\sinh^{-1}(\zeta/2)} - \frac1\zeta
+= \sum_{i\geq1} \gamma_i\,\zeta^{2i-1}
+= \frac{\zeta}{24} - \frac{17\,\zeta^3}{5760} + \frac{367\,\zeta^5}{967680} - \cdots .
+\end{equation}
+Since $\delta^{2i-1}$ multiplies the exponential by $-\zeta^{2i-1}$, this says
+\begin{equation}\label{e-gregory}
+\sum_{k>C} f(k) = \int_b^\infty f(x)\,dx + \sum_{i\geq 1} \gamma_i\,\delta^{2i-1}f(b)
+\end{equation}
+for $f(x)=e^{-sx}$, as long as the series converges, which it does for
+$\zeta<2$.  The odd central differences at the half-integer $b$ use the values
+of $f$ at integers only: $\delta^{2i-1}f(b)$ is a combination of
+$f(C-i+1),\ldots,f(C+i)$ with alternating binomial coefficients.
+
+This is the Euler--Maclaurin formula for the midpoint rule with its endpoint
+derivatives replaced by central differences.  Corrections by differences go
+back to Gregory in 1670, and centered ones are studied in~\cite{For20}.  We
+need differences because the functions to be summed are unknowns of the
+problem, and a rule that uses only their values at integers can be absorbed
+into the weights of those integers.
+
+Truncating \eqref{e-gregory} after $L$ terms gives a rule of the form
+\begin{equation}\label{e-rule}
+\sum_{k\geq1} f(k) \approx \sum_{k=1}^{C+L} w_k f(k) + \int_b^\infty f(x)\,dx .
+\end{equation}
+The weights are $w_k=1$ for $k\leq C-L$; within $L$ of the junction they are
+$1$ or $0$ plus a correction.  For $L=1$ the rule moves $1/24$ of the weight
+of $C$ to $C+1$,
+\[
+w_C = \tfrac{23}{24}, \qquad w_{C+1}=\tfrac1{24},
+\]
+and for $L=2$ the weights of $C-1,\ldots,C+2$ are
+\[
+1+\tfrac{17}{5760}, \qquad \tfrac{23}{24}-\tfrac{51}{5760}, \qquad
+\tfrac{1}{24}+\tfrac{51}{5760}, \qquad -\tfrac{17}{5760} .
+\]
+From $L=2$ on some weights are negative.
+
+\begin{lemma}\label{l-junction}
+Let $C\geq L\geq1$ and let $w_k$ be the weights of the rule \eqref{e-rule}.
+For every $s>0$,
+\[
+\Bigl|\,\sum_{k\geq1} e^{-sk} - \sum_{k=1}^{C+L} w_k e^{-sk}
+- \int_b^\infty e^{-sx}\,dx\,\Bigr|
+\;\leq\; \frac{1}{24\cdot 4^{L}}\; e^{-s(C-L)}\,(1-e^{-s})^{2L+1} .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $G$ be the left-hand side of \eqref{e-phi} divided by $\zeta$, as a
+function of $q=\zeta^2$; for $|q|<4$ it is $\sum_{i\geq1}\gamma_iq^{i-1}$.  The
+left-hand side of the lemma is
+$e^{-sb}\,\zeta\,|G(q)-\sum_{i=1}^{L}\gamma_iq^{i-1}|$.  The function $G$ is
+analytic in the plane cut along $(-\infty,-4]$, because
+$\sinh^{-1}(\zeta/2)$ has its branch points at $\zeta=\pm 2i$ and vanishes only
+at $\zeta=0$.  It tends to zero at infinity, and on the cut its imaginary part
+has one sign.  Cauchy's formula then gives
+\[
+G(q) = \int_4^\infty \frac{\omega(t)}{t+q}\,dt, \qquad
+\omega(t) = \frac{2c}{\pi\sqrt{t}\,(\pi^2+4c^2)}\geq 0,
+\quad c = \cosh^{-1}(\sqrt{t}/2) .
+\]
+Expanding $1/(t+q)$ in powers of $q$ with remainder shows that
+$\gamma_i = (-1)^{i-1}\int\omega(t)\,t^{-i}\,dt$ and that, for every $q>0$, the
+first $L$ terms of the series differ from $G(q)$ by at most the next term in
+absolute value, $|\gamma_{L+1}|q^{L}$.  Since $t\geq4$ on the support
+of $\omega$, $|\gamma_{L+1}|\leq 4^{-L}\gamma_1 = 4^{-L}/24$.  So the left-hand
+side is at most $e^{-sb}\,(\zeta/24)\,(\zeta/2)^{2L}$, and the claim follows
+from $\zeta=e^{s/2}(1-e^{-s})$.
+\end{proof}
+
+The lemma holds for all $s>0$, although the series \eqref{e-phi} converges
+only for $\zeta<2$.  The two factors of the bound divide the work.  Slowly
+decaying exponentials are handled by the corrections: for small $s$ the
+factor $(1-e^{-s})^{2L+1}$ is tiny.  Fast ones need no handling: by the time
+they reach the corrected weights, which begin just above $C-L$, they have decayed by
+$e^{-s(C-L)}$.  The product
+is largest where $e^{-s}=(C-L)/(C+L+1)$.  With $L=C/2$ this is at
+$e^{-s}=1/3$, and the bound is about $27^{-C/2}$, or $0.72$ digits for each
+unit of $C$.  The bound is smallest, for a given $C$, when $L$ is near
+$0.7\,C$.
+
+For a function $f(x)=\int_0^\infty e^{-sx}\,d\nu(s)$ the error of the rule
+\eqref{e-rule} is at most the bound of the lemma integrated against $|\nu|$.
+
+\subsection{The problem on the new measure}
+
+Let $\hat\mu$ be the measure that has mass $w_k$ at the integer $k$, for
+$k=1,\ldots,C+L$, and is Lebesgue measure on $[b,\infty)$.  The rule
+\eqref{e-rule} says that integrating against $\hat\mu$ is nearly the same as
+summing over the positive integers, for functions of the kind that occur in
+our problem.  Let $\hat H$ be the operator \eqref{e-H} with $\hat\mu$ in place
+of counting measure.  It acts on functions defined on the integers up to
+$C+L$ and on the half line $[b,\infty)$.  Between $b$ and $C+L$ a function has
+values of both kinds, at the integers and on the continuum; this is harmless,
+because the integers have Lebesgue measure zero.  Let $\hat g$ be defined from
+$\hat H$ as $g$ is from $H$, by eliminating everything but the pinned
+coordinate.
+
+Some weights are negative, so the bilinear form $\int f_1^Tf_2\,d\hat\mu$,
+with respect to which $\hat H$ is symmetric, is not an inner product.  We use
+only its bilinearity and symmetry, never positivity.  The inverse that
+defines $\hat g$ exists because the operator has Hilbert--Schmidt norm below
+$\lambda$ (Lemma~\ref{l-hs}), and Proposition~\ref{p-stages} is algebra.
+Proposition~\ref{p-g} is used only for the exact $g$.
+
+We now work with $\hat g$ in place of $g$.  The two differ by an amount of
+the order of the bound in Lemma~\ref{l-junction}.  The reason is that a
+change of the measure changes $g$, to first order, by $-\lambda$ times the
+integral of $u^2+v^2$ against the change, and $u^2+v^2$ is a superposition of
+exponentials to which the lemma applies.  Appendix~\ref{s-bounds} makes this
+precise, with constants.

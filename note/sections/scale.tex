@@ -1,0 +1,320 @@
+\section{Ten thousand digits}\label{s-scale}
+
+The method of the last three sections has sizes proportional to the number of
+digits $D$.  At $D=10^4$ three of its steps are too expensive as they stand:
+solving the linear system, running the tail recursion, and applying the
+operator.  This section takes them in turn.  Each change replaces a
+computation by a cheaper one that gives the same result to within the
+accuracy the stage aims for.  The numbers quoted are those of the last stage of
+the computation, whose sizes are chosen for $D=10{,}030$.
+
+\subsection{A vector with half the digits}
+
+A linear system of order $2N-1$ cannot be solved directly at ten thousand
+digits, and it does not have to be: a solution correct to half the digits
+suffices.
+
+\begin{proposition}\label{p-trial}
+Let $\lambda>\|\bar H\|$.  For any vector $z$ with pinned coordinate $1$, let
+$r$ be its residual in the rows of $(\lambda-H)z=0$ other than the pinned
+one.  Then
+\begin{equation}\label{e-trial}
+g(\lambda) = z^T(\lambda-H)z - r^T(\lambda-\bar H)^{-1}r .
+\end{equation}
+Consequently $0\leq z^T(\lambda-H)z-g(\lambda)\leq \|r\|^2/(\lambda-\|\bar H\|)$.
+\end{proposition}
+
+\begin{proof}
+Write $z=(1,\bar z)$, let $\bar z^\star=(\lambda-\bar H)^{-1}h$ be the exact
+solution of the other rows, and let $e=\bar z-\bar z^\star$, so that
+$r=(\lambda-\bar H)e$.  Then
+\[
+z^T(\lambda-H)z = \lambda - 2h^T\bar z + \bar z^T(\lambda-\bar H)\bar z
+= \lambda - h^T\bar z^\star + e^T(\lambda-\bar H)e ,
+\]
+and the last term is $r^T(\lambda-\bar H)^{-1}r$.
+\end{proof}
+
+The number $z^T(\lambda-H)z$ costs one application of $H$.  Divided by
+$z^Tz$ it is $\lambda$ minus the Rayleigh quotient of $z$, so
+\eqref{e-trial} is the familiar fact that Rayleigh quotients are accurate to
+second order, in a form that keeps track of the error.  The identity uses
+only the symmetry of $H$, so it holds for the finite problem of
+\S\ref{s-solving}, with $z^TW(\lambda-SW)z$ as the quadratic form.  With
+signed weights the constant in the inequality changes; \S\ref{s-certificate}
+supplies it.
+
+So $\hat g(\lambda_0)$ is computed in two steps.  Find a \emph{trial vector}
+$z$ that satisfies the equations to $D/2$ digits, at half the working
+precision.  Then apply the operator to it once, at full precision, and form
+the quadratic form.  The result is correct to $D$ digits.
+
+\paragraph{The slope.}
+By \eqref{e-trial}, $\hat g(\lambda)$ is the stationary value of the
+quadratic form $z^TW(\lambda-S(\lambda)W)z$ over vectors with pinned
+coordinate $1$.  Differentiating a stationary value needs only the explicit
+dependence on $\lambda$, so
+\[
+\hat g'(\lambda) = z^TWz - z^TW\,T'(\lambda)\,Wz .
+\]
+By \eqref{e-S} the second term is the squared norm of the part of the
+solution that lives on the eliminated tail, and the slope is the squared norm
+of the whole solution, as in Proposition~\ref{p-g}.  It is computed from the
+derivatives of the tail factors with respect to $\lambda$, which satisfy the
+recursion obtained by differentiating \eqref{e-recursion}.  The slope is
+needed to far fewer digits than the value, about $D/2$, so this is cheap.
+
+\subsection{The tail recursion, and the bridge}
+
+The recursion for the tail factors costs about $4M^2P$ multiplications of
+numbers of $D$ digits.  With the tail beginning at the junction, $J=b$, each
+term of the expansion is worth $\log_{10}(J/2)$ digits.  For ten thousand
+digits $b$ is about $16{,}000$, so $M$ would be about $2{,}600$ and $P$ about
+$15{,}000$.  That is $4\times10^{11}$ multiplications of 33,000-bit numbers.
+
+The order falls if the tail begins farther out.  The elimination of
+\S\ref{s-tail} works from any $J\geq b$.  But then the interval $[b,J)$, the
+\emph{bridge}, is not eliminated, and its Lebesgue measure has to be
+represented some other way.  We represent it by a quadrature rule, which
+makes the bridge a set of weighted points like the head.  We call the points
+of the head and the bridge together, with their weights, the \emph{mesh}.
+From here on the retained points are the points of the mesh.
+
+Uniformly spaced nodes would be hopeless, because $J/b$ will be $2^{60}$.  But
+the integrands on the bridge decay like powers of $x$, and a power of $x$ is
+an exponential in $\log x$.  So the bridge is cut into \emph{panels}
+$[\ell,64\ell)$, and each panel carries the same rule with $n$ nodes in the
+variable $\log x$, the \emph{panel rule}.  The integrands are analytic in
+$\log x$ in a strip around the real axis whose width does not depend on the
+panel (Proposition~\ref{p-bridge}), so the error of the rule decreases
+geometrically in $n$, at the same rate on every panel.  The cost of moving the tail is
+therefore logarithmic: each factor of 64 in $J$ costs $n$ more points.  With
+panels of ratio 64 the total number of points is within 16 percent of the
+least that the certified rate allows; shorter panels need more points in all,
+and longer ones a longer rule.
+
+Figure~\ref{f-bridge} shows the trade with the program of
+\S\ref{s-solving}, which has an option that adds panels with Gauss--Legendre
+rules.  Each term of the tail expansion is worth $1.6$ digits with no panel, $3.4$
+with one, and $5.2$ with two; the values of $\log_{10}(J/2)$ are $1.55$,
+$3.35$, and $5.16$.  A Gauss rule gains about $1.4$ digits per node.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.6cm},
+  width=6.6cm, height=4.4cm,
+  ymin=0, ymax=66, ytick={0,20,40,60},
+  ylabel={correct digits}, ylabel style={font=\small},
+  xlabel style={font=\small}, tick label style={font=\footnotesize},
+  legend style={font=\footnotesize, draw=none, fill=none, at={(0.98,0.04)}, anchor=south east},
+  legend cell align=left,
+  every axis plot/.append style={thick, mark size=1.6pt},
+  title style={font=\small, yshift=-1ex},
+]
+\nextgroupplot[xlabel={order $M$ of the tail expansion}, title={(a)}]
+\addplot[black, mark=*] table[x=M, y=digits] {data/order-0.dat};
+\addplot[black, mark=square*, densely dashed] table[x=M, y=digits] {data/order-1.dat};
+\addplot[black, mark=triangle*, densely dotted] table[x=M, y=digits] {data/order-2.dat};
+\legend{$J=b$, $J=64\,b$, $J=64^2 b$}
+\nextgroupplot[xlabel={nodes per panel $n$}, title={(b)}]
+\addplot[black, mark=*] table[x=n, y=digits] {data/nodes.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The bridge at small scale, with the junction at $C=70$ and $L=45$.
+(a)~Correct digits against the order of the tail expansion, with no panel,
+one panel, and two.  (b)~Correct digits against the number of Gauss--Legendre
+nodes on one panel.}
+\label{f-bridge}
+\end{figure}
+
+In the last stage there are ten panels, so $J=2^{60}b=1.9\times10^{22}$, each
+term of the tail expansion is worth 22 digits, and $M=472$.  The degree also
+drops, to $P=13{,}961$, because all retained points now lie below $J$ and the
+ratios fill $[0,1]$.  The recursion costs $1.2\times10^{10}$ multiplications,
+a factor of 32 fewer.  In exchange the number of retained points grows from
+24,401 to 266,941.
+
+\paragraph{The nodes.}
+The rule on a panel is not a Gauss rule.  Its nodes are the Chebyshev points
+of the panel in $\log x$, each rounded down to a multiple of $2^{-36}\ell$,
+and its weights are the ones that make it exact for polynomials of degree
+less than $n$ in $\log x$.  Because $b$ is a half-integer, every node is then
+a dyadic rational with a mantissa of fewer than 64 bits.  A rule of this kind
+needs about twice the nodes of a Gauss rule of the same accuracy, and it buys
+two things.  The kernel \eqref{e-kernel} at two such points is the reciprocal
+of a short dyadic rational, so applying it is a division of a long integer by
+a short one.  And the nodes are exact, so the rule can be stored once and
+used at any lower precision without rounding its nodes.  In the last stage
+$n=24{,}254$.  That is more than the 1.4 digits per node of
+Figure~\ref{f-bridge} would require, because the number of nodes is set by
+the error bound of Proposition~\ref{p-bridge}, which certifies only $0.41$
+digits per node.
+
+\paragraph{The arithmetic of the recursion.}
+All numbers in the tail are integers divided by a fixed power of two, here
+$2^{33{,}669}$.  The polynomials are kept in the monomial basis, where the
+recursion is simple.  This is safe on $[0,1]$: the kernel rows are analytic
+in the disk $|\xi|<1$, so their monomial coefficients grow only like powers
+of the index, and powers of a ratio below $1$ do not amplify rounding errors.
+The sum of the absolute values of all the coefficients of the tail factors
+is below $10^{12}$, a cost of forty bits.  With $J=b$ the ratios exceed $1$,
+and their $P$th powers would have to be paid for in precision; this is a
+second benefit of the bridge.
+
+Interpolating a rational function at the zeros of a polynomial is the same as
+reducing it modulo that polynomial.  So the kernel rows are computed by
+running the recurrence \eqref{e-rows} modulo the Chebyshev polynomial of
+degree $P+1$ for $[0,1]$; each step is a multiplication by a linear polynomial
+and a division by $(1+\xi)^2$, which modulo a polynomial is two synthetic
+divisions.  The moments in the recursion, for all $\beta$ at once, are the
+coefficients of one polynomial product.  The programs scale the expansion
+variable to $J/t$, so that the factor of order $m$ carries $J^{-m}$ and can be
+stored and multiplied with correspondingly fewer bits.  (This applies to the
+certified programs, not to the program of \S\ref{s-solving}.)
+
+\subsection{Applying the operator}
+
+With 266,941 points the matrix $S(\lambda)W$ has $2.8\times10^{11}$ entries.
+It is never formed.
+
+The correction $T(\lambda)$ is cheap to apply.  By \eqref{e-response} it acts
+on a vector through the moments $\sum_k w_kz_k(x_k/J)^\beta$, which are then
+combined with the tail factors into the coefficients of a polynomial of
+degree $P$ in $x/J$, and that polynomial is evaluated at every point.
+
+For the kernel sums $\sum_j a(x_i,x_j)\,w_jz_j$, call $x_i$ the target and the
+$x_j$ the sources, and group the points into octaves $[2^r,2^{r+1})$.
+Sources within three octaves of the target are summed directly, one division
+each; this is about one pair in ten.  For sources four or more octaves below
+the target, expand the kernel in powers of the source coordinate $y$.  As a
+function of $y$ the kernel is the reciprocal of a quadratic, so the
+coefficients of its power series satisfy a three-term recurrence whose
+coefficients are two numbers of a few dozen bits that depend on the target.
+The sum over a whole octave of sources is then the series applied to the
+moments $\sum_j w_jz_j\,(x_j/2^{r+1})^k$ of that octave, which are computed
+once and shared by all targets.  Sources far above the target are handled in the same
+way with powers of $1/y$.  We call these two expansions the \emph{far
+series}.  Moments of adjacent octaves are combined by shifts, so one pass up
+and one pass down the octaves gives every target the moments of everything
+far below it and far above it.  The scheme is a one-dimensional relative of
+the fast multipole method~\cite{GR87}.  The far series converge like $0.2^k$,
+because the zeros of the quadratic lie at distance about $x$ from the origin
+and the sources are at most $x/8$ away, or at least $8x$
+(Lemma~\ref{l-far}); in the last stage they are cut after 14,431 terms.
+
+The kernel sums use fixed-point integers too, here multiples of
+$2^{-33{,}529}$.  Rounding happens only in divisions and shifts and is always
+toward zero, so each of them loses less than one unit of the last place.
+
+\subsection{Finding the trial vector}
+
+The trial vector solves the equations $(\lambda_0-\bar S\bar W)\bar z=s$, in
+the notation of Proposition~\ref{p-stages}, to half the digits of the stage.
+Two things make this easy.
+
+The whole solution is carried out at 5,075 digits, on its own mesh.  The
+junction, the nodes per panel, and the orders of the tail are chosen for that
+accuracy and are about half as large, so the mesh has 148,030 points instead
+of 266,941, and every operation is on numbers half as long.
+
+The operator is smoothing.  Write $Q$ for $\bar S\bar W$.  The identity
+\[
+(\lambda-Q)^{-1} = \frac1\lambda + \frac{1}{\lambda^2}\,Q
++ \frac{1}{\lambda^2}\,Q\,(\lambda-Q)^{-1}Q
+\]
+moves the inverse to where it acts only on vectors of the form $Qr$.  Such a
+vector is a smooth function sampled on the mesh, however rough $r$ is, so the
+inner inverse can be computed on a coarser mesh at lower precision.  This
+gives an approximate inverse: apply $Q$ to the residual, solve on a mesh
+chosen for a quarter of the digits of the current one, and apply $Q$ again.
+Used to correct the current vector, it gains about as many digits per
+iteration as the coarse solve delivers, so four iterations suffice.  No
+interpolation formula is needed to pass between meshes, because $Q$ evaluates
+its result at any point: the kernel is applied from the points of one mesh to
+those of the other.  This is a two-grid iteration with Nystr\"om
+interpolation.  The coarse solve is done the same way, recursively, down to a
+mesh for about a hundred digits.
+
+At the bottom the system is solved by conjugate gradients, taken in the
+bilinear form of the weights.  That form is not positive: about $L/2$ of the
+weights are negative, the largest about $-0.011$, and they decay
+geometrically away from the junction.  Conjugate gradients are not guaranteed
+in such a form.  They converge quickly here, because $Q$ is compact with norm
+well below $\lambda_0$ and the negative weights are small.  The enclosure does
+not depend on this convergence.
+
+Finally the vector found on the 148,030-point mesh is carried to the full
+mesh by one application of the operator, $\bar z=(s+Q\bar z)/\lambda_0$
+evaluated at the points of the full mesh.
+
+\subsection{The last stage}
+
+The computation is a chain of twelve stages that starts from the ten digits
+$1.2742241528$.  Each stage takes as its seed digits certified by the one
+before.  The first nine roughly double the number of places, and the last
+three are sized to end at the target.  Table~\ref{t-chain} lists them.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+target $D$ & seed & certified & junction $C$ & points $N$ & time \\
+\midrule
+14 & 10 & 18 & 124 & 413 & 2\,s \\
+22 & 14 & 25 & 137 & 492 & 2\,s \\
+38 & 22 & 42 & 164 & 646 & 2\,s \\
+70 & 38 & 74 & 217 & 955 & 3\,s \\
+134 & 70 & 137 & 323 & 1,575 & 4\,s \\
+262 & 134 & 266 & 535 & 2,813 & 7\,s \\
+518 & 262 & 522 & 960 & 6,593 & 23\,s \\
+1,030 & 518 & 1,034 & 1,810 & 12,778 & 97\,s \\
+2,054 & 1,030 & 2,057 & 3,510 & 30,166 & 6.5\,min \\
+2,800 & 2,054 & 2,818 & 4,748 & 40,980 & 11\,min \\
+5,400 & 2,800 & 5,419 & 8,971 & 91,655 & 77\,min \\
+10,030 & 5,419 & 10,048 & 16,651 & 266,941 & 9.5\,h \\
+\bottomrule
+\end{tabular}
+\caption{The twelve stages: the target, the decimal places of the seed and
+those certified, two of the sizes, and the elapsed time.}
+\label{t-chain}
+\end{table}
+
+A stage is run with sizes chosen for a target $D$, with a margin of some
+twenty digits in each error term, and how many places it certifies is decided
+afterwards by the bounds of \S\ref{s-certificate}.  The last stage has
+$D=10{,}030$ and certifies 10,048 places.  Table~\ref{t-sizes} lists its
+parameters.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llr}
+\toprule
+parameter & controls & value \\
+\midrule
+junction $C$ & lattice replaced beyond $C+\half$ & 16,651 \\
+corrections $L$ & accuracy of the junction rule & 7,750 \\
+panels & position of the cutoff, $J=64^{10}b$ & 10 \\
+nodes per panel $n$ & accuracy of the panel rule & 24,254 \\
+order $M$ & terms of the tail expansion & 472 \\
+degree $P$ & polynomials in the ratio & 13,961 \\
+terms of the far series & kernel sums between distant octaves & 14,431 \\
+retained points $N$ & & 266,941 \\
+places of the seed & & 5,419 \\
+digits of the trial vector & & 5,075 \\
+\bottomrule
+\end{tabular}
+\caption{The parameters of the last stage.}
+\label{t-sizes}
+\end{table}
+
+The chain ran in 11.1 hours on 20 threads of a 24-core AMD Threadripper PRO
+9965WX, a machine shared with other work.  The last stage took 9.5 of those
+hours.  Its first steps, the panel rule and the kernel rows, take 50 minutes.
+Then the trial vector, on 8 threads, and the tail factors, on 12, are
+computed side by side, in 6.0 and 3.5 hours.  Then the enclosure of the value
+takes 2.6 hours, beside the factors for the slope, and the slope 3 minutes.
+The Newton step costs nothing by comparison.  The stage used about 120
+CPU-hours and at most 142 GB of memory, most of it held by the tail factors
+while they are assembled.

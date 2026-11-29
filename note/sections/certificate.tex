@@ -1,0 +1,220 @@
+\section{The certificate}\label{s-certificate}
+
+The computation of \S\ref{s-scale} produces digits.  The certified computation
+is the same computation with a bound attached to every approximation, and it
+produces an interval.  This section says what is bounded and how the bounds
+combine.  Appendix~\ref{s-bounds} derives them.
+
+\subsection{The logic}
+
+Four functions of $\lambda$ are in play.  The exact $g$ of \S\ref{s-scalar}
+is defined from the infinite matrix, that is, from counting measure $\mu$.
+The function $\hat g$ of \S\ref{s-junction} is defined from the junction
+measure $\hat\mu$.  Let $\tilde\mu$ be the \emph{mesh measure}, which is
+$\hat\mu$ with Lebesgue measure on the bridge replaced by the panel rule, and
+let $\tilde g$ be defined from it in the same way, with the tail eliminated
+exactly.  Finally there is what the program evaluates, which differs from
+$\tilde g$ by the truncations of the tail, the far series, and rounding.
+
+A stage evaluates at a point $\lambda_0$, the decimal seed rounded to a nearby
+dyadic rational, and has a trial vector $z$ on the mesh with pinned coordinate
+$1$.  The program applies the mesh operator $S(\lambda_0)W$ to $z$ once and
+forms two numbers, the quadratic form and the weighted squared residual in
+the rows other than the pinned one,
+\[
+E = \sum_i w_i z_i\,\bigl(\lambda_0z - SWz\bigr)_i ,
+\qquad
+R = \sum_{i\ \mathrm{not\ pinned}} |w_i|\,\bigl(\lambda_0z - SWz\bigr)_i^2 .
+\]
+Three inequalities then give an interval for $g(\lambda_0)$.
+\begin{itemize}
+\item $|\tilde g(\lambda_0)-E|\leq4R$.  This is Proposition~\ref{p-trial} for
+the mesh.  The weights of the mesh are signed, so the constant is not the one
+in the proposition; Lemma~\ref{l-four} gives $4$.
+\item $|\hat g(\lambda_0)-\tilde g(\lambda_0)|\leq\varepsilon_{\mathrm{bridge}}$
+(Proposition~\ref{p-bridge}).
+\item $|g(\lambda_0)-\hat g(\lambda_0)|\leq\varepsilon_{\mathrm{junction}}$
+(Proposition~\ref{p-junction}).
+\end{itemize}
+Together,
+\begin{equation}\label{e-value}
+\bigl|\,g(\lambda_0)-E\,\bigr| \;\leq\; 4R + \varepsilon_{\mathrm{junction}}
++ \varepsilon_{\mathrm{bridge}} .
+\end{equation}
+The last two terms compare exact functions.  They do not involve the trial
+vector, which enters only through $E$ and $R$.  So the inequality holds for
+any vector at all, and the search for the trial vector (\S\ref{s-scale}) is
+not part of the proof.  In the program $E$ and $R$ are balls, that is,
+intervals stored as a midpoint and a radius~\cite{Joh17}.  Their radii absorb
+the difference between the exact mesh operator and the computed one: each
+computed entry of $SWz$ is given a radius that covers the error of the tail
+factors, the far series, and rounding.
+
+The slope $g'(\lambda_0)$ is enclosed in a similar way, from the same trial
+vector, at about half the precision.
+
+\paragraph{The Newton step.}
+The last step is an interval Newton step.  Let the enclosures be
+$g(\lambda_0)\in[g_-,g_+]$ and $g'(\lambda_0)\in[s_-,s_+]$, and let
+$\varepsilon_0=\max\{|g_-|,|g_+|\}$.  Since $g'\geq1$ and $g(\sigma)=0$, we
+have $|\sigma-\lambda_0|\leq\varepsilon_0$.  The program checks that
+$\lambda_0>1.21$, that $s_--100\,\varepsilon_0>1$, and that
+$s_++100\,\varepsilon_0<4$.  The last two give $\varepsilon_0<0.015$, so the
+segment from $\lambda_0$ to $\sigma$ lies above $1.195$.  For
+$\lambda\geq1.195$ we have $\|(\lambda-\bar H)^{-1}\|<1/(1.195-0.58)$, and
+$\|h\|^2=\sum_ka_{1k}^2=1.3508\ldots$, so
+\[
+|g''(\lambda)| = 2\,h^T(\lambda-\bar H)^{-3}h \leq \frac{2\cdot1.36}{0.615^3} < 12 .
+\]
+By the mean value theorem $g(\lambda_0)=g'(\lambda_1)(\lambda_0-\sigma)$ for
+some $\lambda_1$ between $\lambda_0$ and $\sigma$, and
+$|g'(\lambda_1)-g'(\lambda_0)|\leq 12\,\varepsilon_0$.  Therefore
+\begin{equation}\label{e-newton}
+\sigma \in \lambda_0 -
+\frac{[g_-,g_+]}{[s_--12\,\varepsilon_0,\;s_++12\,\varepsilon_0]} .
+\end{equation}
+The program evaluates this in exact rational arithmetic, with $100$ in place
+of $12$.
+
+\subsection{The error budget of the last stage}
+
+Table~\ref{t-budget} lists the terms for the last stage.  Its seed is the
+5,419 decimal places certified by the stage before, and
+$g(\lambda_0)=-1.87\times10^{-5419}$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+term & size & controlled by \\
+\midrule
+\multicolumn{3}{l}{\emph{In the enclosure \eqref{e-value} of $g(\lambda_0)$}} \\
+squared residual $R$ & $1.5\times10^{-10128}$ & digits of the trial vector \\
+junction $\varepsilon_{\mathrm{junction}}$ & $1.0\times10^{-11615}$ & $C$, $L$ \\
+bridge $\varepsilon_{\mathrm{bridge}}$ & $1.5\times10^{-10050}$ & nodes per panel \\
+\addlinespace
+\multicolumn{3}{l}{\emph{In the tail factors}} \\
+defect of the kernel rows (\S\ref{s-bounds-from}) & $5.5\times10^{-10129}$ & degree $P$ \\
+roundoff in the recursion & $3.3\times10^{-10104}$ & precision of the tail \\
+remainder of the expansion & $1.8\times10^{-10163}$ & order $M$ \\
+\addlinespace
+\multicolumn{3}{l}{\emph{In each computed entry of $SWz$}} \\
+far series of the kernel sums & $9.0\times10^{-10051}$ & terms of the series \\
+roundoff in applying the correction $T$ & $9.7\times10^{-10051}$ & fixed-point precision \\
+total & $1.9\times10^{-10050}$ & \\
+\bottomrule
+\end{tabular}
+\caption{The error terms of the last stage, as bounded by the program.}
+\label{t-budget}
+\end{table}
+
+The errors of the tail factors reach an entry of $SWz$ divided by
+$J^3=7\times10^{66}$ (Lemma~\ref{l-perturbation}), and the roundoff of the
+kernel sums themselves is about $10^{-10082}$; neither shows in the total.
+The error of an entry of $SWz$ enters $E$ multiplied by the corresponding
+$w_iz_i$, and these sum to less than five in absolute value.  The enclosure
+of $g(\lambda_0)$ therefore has radius about $10^{-10049}$.  The slope is
+\[
+g'(\lambda_0) = 2.4083648496514918\ldots \pm 1.4\times10^{-4880},
+\]
+of which the eliminated tail contributes $1.3\times10^{-66}$.  The Newton step
+moves the seed by $7.8\times10^{-5420}$ and leaves an interval of width
+$8.5\times10^{-10050}$.
+
+The terms are not balanced.  The bridge, the far series, and the roundoff in
+applying the tail limit the stage.  The junction term is smaller than it
+needs to be by more than fifteen hundred orders of magnitude; a junction near
+$1.45\,D$ would have done.
+
+\subsection{Where the bounds come from}\label{s-bounds-from}
+
+The bounds are of three kinds.
+
+\paragraph{Computed.}
+Some quantities are measured by the program in ball arithmetic.  The weights
+of the junction and of the panel rule are computed as balls; the program
+checks that the panel weights are positive.  The \emph{defect} of the kernel
+rows, the amount by which the rounded polynomials fail to satisfy the
+recurrence \eqref{e-rows}, is measured by substituting them into it.
+
+\paragraph{Roundoff.}
+The kernel sums and the tail are computed in fixed-point integer arithmetic,
+in which divisions, shifts, conversions and shortened products each lose
+less than one unit in the last place.  The program adds an allowance for
+these losses to each computed quantity: a
+multiple of the unit that grows with the sizes of the problem and with a
+computed bound on the coefficients of the tail factors.
+Appendix~\ref{s-bounds} says what the allowances cover and why they are
+ample.  It does not count the operations line by line, and this is the one
+part of the proof that is described but not derived in the note.
+
+\paragraph{Analytic.}
+The remaining bounds are inequalities with explicit constants, derived in
+Appendix~\ref{s-bounds}.
+
+\begin{enumerate}
+\item \emph{The factor 4 in \eqref{e-value}} is a bound for the inverse of
+$\lambda_0-\bar H$ on the mesh.  Because the weights are signed, the mesh
+operator is symmetric only in an indefinite form, and no bound from the
+spectrum is available.  The bound comes from the Hilbert--Schmidt norm
+instead: the program verifies that $\bar H$ on the mesh has norm below $0.9$,
+and $1/(1.2-0.9)<4$.
+
+\item \emph{The junction and the bridge.}  Both are changes of measure.  The
+change in $g$ caused by a change of measure is $-\lambda$ times the integral
+of $u^2+v^2$ against the change, averaged along a path from one measure to
+the other (Lemma~\ref{l-path}).  For the junction, $u^2+v^2$ is a
+superposition of exponentials whose density is at most $10^4e^{5s}$, and
+the bound of Lemma~\ref{l-junction} integrated against it is below
+\[
+\varepsilon_{\mathrm{junction}} = 20000\;\frac{B(C-L-5,\;2L+2)}{2^{2L+2}},
+\]
+where $B$ is the Beta function.  For the bridge, $u^2+v^2$ is analytic in
+$\log x$ in a strip, and the panel rule converges geometrically at the rate
+set by the strip.  The certified strip has half-width $2.3$, which is
+narrower than the true one.
+
+\item \emph{The tail.}  The expansion of the tail factors converges at least
+like $(25/(4t))^m$, which bounds the remainder after $M$ terms.  The
+recursion is a contraction for large $J$, so the defect of the kernel rows
+and the roundoff are at most doubled on their way into the factors, and they
+enter each entry of $SWz$ divided by $J^3$.
+
+\item \emph{The far series} have ratio at most $0.2$, because the poles of
+the kernel in the source variable are at distance between $5x/8$ and $1.6x$
+from the origin.  The program uses $0.201$.
+
+\item \emph{The slope} is a quadratic form in the trial vector, and its
+errors are bounded by the same inverse and the same change-of-measure
+bounds.
+\end{enumerate}
+
+Most of these constants are crude.  Sharper ones would change the number of
+certified places by a few at most.
+
+\subsection{Checks that do not depend on the bounds}
+
+Four facts support the result independently of the analysis.
+
+The stages confirm one another.  Each stage encloses $\sigma$ from its own
+trial vector, mesh, and tail factors, at its own precision, and the twelve
+stages have sizes that span three orders of magnitude.  The program checks
+that the interval of each stage overlaps those of all earlier stages, and in
+the run each interval lies inside all the earlier ones.  If a bound were too
+small at some stage, the interval of that stage could miss $\sigma$, and the
+later intervals, computed at other sizes, would have no reason to fall inside
+it.  This check covers the first 5,419 places.  The places beyond them rest
+on the last stage alone.
+
+The program of \S\ref{s-solving} shares no code with the certified one.  It
+uses dense matrices instead of fast sums, Gauss rules instead of dyadic ones,
+a direct solver instead of a trial vector, and floating-point instead of
+fixed-point arithmetic.  It agrees with the certified digits to the 100
+places to which it has been run.
+
+Within each stage the fast kernel sums are compared with direct summation,
+one division per source, at five points of the mesh.  In the last stage these
+are ten of the 533,882 entries of $SWz$.
+
+The first 273 digits agree with the value published in~\cite{BLWW04}, which
+was obtained by contour integration.

@@ -1,0 +1,8 @@
+kernel rows {'degree': 206, 'order': 25, 'bits': 795, 'cutoff': ['647', 17], 'width': ['1', 0]} stride 168
+audited row 0 of 25 seconds 0.0
+audited row 5 of 25 seconds 0.0
+audited row 10 of 25 seconds 0.1
+audited row 15 of 25 seconds 0.1
+audited row 20 of 25 seconds 0.1
+audited row 25 of 25 seconds 0.1
+defect [3.9896094e-156 +/- 1.73e-164] seconds 0.1

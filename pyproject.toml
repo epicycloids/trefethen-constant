@@ -1,6 +1,9 @@
 [project]
-name = "trefethen-interval-certificate"
-version = "0.1.0"
-description = "Verification of an 870-place interval for the Trefethen operator norm"
-requires-python = ">=3.14,<3.15"
-dependencies = ["python-flint==0.9.0", "numpy==2.5.1"]
+name = "trefethen-third-constant"
+version = "1.0.0"
+description = "The first 10,048 decimal places of the norm of Trefethen's infinite matrix, with a note on the method and the code that certifies them"
+requires-python = ">=3.12"
+dependencies = ["python-flint==0.9.0"]
+
+[dependency-groups]
+analysis = ["mpmath>=1.3"]

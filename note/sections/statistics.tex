@@ -1,0 +1,172 @@
+\section{Statistics of the digits}\label{s-statistics}
+
+We know of no result on the arithmetic nature of $\sigma$.  It is the norm of
+an operator with rational entries, defined by a limit, and there is no reason
+to expect its digits to be anything but typical.  With ten thousand of them
+one can at least look.  The question asked of each statistic below is whether
+its value would be surprising for a number chosen at random.  Three features
+have probabilities below one percent when taken alone: the opening digits, a
+run in base 5, and the position of the largest partial quotient.  Each was
+noticed after the fact, among several dozen statistics examined.  All the
+figures come from the programs in the directory \code{statistics/} of the
+repository, and every expansion used is certified:
+a digit or a partial quotient is counted only if both endpoints of the
+enclosure agree on it and on everything before it.
+
+\subsection{Decimal digits}
+
+Table~\ref{t-counts} counts the 10,048 decimal places.  Pearson's statistic
+against the uniform distribution is $\chi^2=5.49$ with nine degrees of
+freedom; a larger value has probability $0.79$.  The sum of the digits is
+44,935, one standard deviation below its mean of 45,216.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+digit & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+count & 1043 & 1009 & 1033 & 973 & 977 & 1035 & 989 & 989 & 999 & 1001 \\
+\bottomrule
+\end{tabular}
+\caption{Occurrences of each digit among the first 10,048 decimal places of
+$\sigma$.  The expected count is 1004.8.}
+\label{t-counts}
+\end{table}
+
+All 100 pairs of digits have occurred by place 340 and all 1,000 triples by
+place 6,730, where about 520 and 7,500 are typical.  Of the 10,000 blocks of
+four, 6,339 occur, against an expected 6,338.  There are 792 runs of exactly
+two equal digits, 70 of three, 10 of four, and 2 of five, against expected
+numbers of 814, 81, 8, and 0.8; the runs of five are $22222$ at place 987 and
+$00000$ at place 9,735.  The longest block that occurs twice has eight
+digits, $40913085$, at places 1,237 and 7,710, and the longest palindrome has
+nine, $401838104$, at place 2,642; both lengths are typical.  Three places
+hold the digits of their own position, 12, 76, and 407, against 3.6
+expected.  The digits $1234$ appear at place 20, before the first zero.
+
+\paragraph{The opening.}
+The first 21 decimal places, $27422\,41528\,21228\,18821\,2$, contain nine
+$2$s and no $0$, $3$, $6$, or $9$.  Nine or more copies of a given digit in a
+given window of 21 has probability $10^{-4}$, but nobody chose the digit or
+the length in advance.  Two fairer questions can be asked.  Score every digit
+and every window of 5 to 60 places by the binomial tail probability of its
+count.  Among windows that start at the first place, the opening of $\sigma$
+has a best score that only $0.5\%$ of random strings reach.  Among all
+windows, the best in $\sigma$ is six $0$s in seven places at place 9,733,
+which has a smaller tail probability than the opening, and about $60\%$ of random strings
+contain something at least as extreme.
+
+\subsection{Other bases}
+
+The enclosure certifies 33,381 binary digits, 21,061 ternary digits, and so
+on down to 8,345 hexadecimal digits.  In the twelve bases from 2 to 12 and 16
+the digit frequencies give $\chi^2$ tail probabilities between $0.11$ and
+$0.94$.
+
+The longest runs are ordinary with two exceptions.  In binary there is a run
+of twenty $1$s starting at bit 119; a run that long occurs in $3\%$ of random
+strings of this length.  In base 5 there is a run
+of ten $1$s starting at place 13,849, which has probability $0.6\%$.  With
+twelve bases examined, a run this unlikely in at least one of them has
+probability about $7\%$.  The first of these is visible in hexadecimal, where
+$\sigma = 1.46338\,\mathrm{dd}823\,\mathrm{f}6937\,\mathrm{c}445\mathrm{d}\,
+\mathrm{d}1\mathrm{f}31\,\mathrm{b}80\mathrm{e}3\,\mathrm{ffffd}\,308\ldots$.
+
+\subsection{The continued fraction}
+
+The enclosure certifies the first 9,769 partial quotients after the integer
+part,
+\[
+\sigma = [1;\,3,1,1,1,4,1,7,1,2,9,1,3,12,4,1,1,5,1,1,1,1,21,7,1,1,4,17856,2,1,\ldots] .
+\]
+By a theorem of Lochs~\cite{Loc64} the number of partial quotients determined
+by $n$ decimal places of a typical number is about $0.9703\,n$, which is
+about 9,750 here.
+
+For almost every real number the partial quotients follow the Gauss--Kuzmin
+law, in which $k$ occurs with frequency $\log_2(1+1/(k(k+2)))$; their
+geometric mean tends to Khinchin's constant $2.6854\ldots$; and the
+denominators $q_n$ of the convergents grow so that $(\log q_n)/n$ tends to
+L\'evy's constant $\pi^2/(12\ln2)=1.1866$~\cite{Khi64}.  Table~\ref{t-quotients}
+compares the counts with the law; with the values above ten pooled,
+$\chi^2=10.0$ on ten degrees of freedom, with tail probability $0.44$.  The
+geometric mean is $2.6757$ and $(\log q_n)/n$ is $1.1842$.  For random
+numbers treated in the same way, ninety percent of the geometric means fall
+between $2.641$ and $2.737$ and ninety percent of the values of
+$(\log q_n)/n$ between $1.173$ and $1.203$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+quotient & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & $>10$ \\
+\midrule
+count & 4105 & 1626 & 901 & 581 & 412 & 272 & 189 & 175 & 148 & 106 & 1254 \\
+expected & 4055 & 1660 & 910 & 575 & 397 & 291 & 222 & 175 & 142 & 117 & 1226 \\
+\bottomrule
+\end{tabular}
+\caption{The first 9,769 partial quotients of $\sigma$ and their expected
+counts under the Gauss--Kuzmin law.}
+\label{t-quotients}
+\end{table}
+
+The largest partial quotient is 17,856.  A largest value of that size is
+typical; the median of the largest of 9,769 quotients of a random number is
+about 20,000.  What is unusual is where it sits: it is the 27th, and a
+quotient that large among the first 27 has probability $0.2\%$.  Because of
+it, the convergent just before,
+\[
+\frac{415116753785}{325780007282} = 1.27422\,41528\,21228\,18821\,23406\,39197\ldots,
+\]
+agrees with $\sigma$ to 27 decimal places with a denominator of 12 digits.
+
+If $\sigma$ is rational, its denominator has at least 5,024 digits.  Every
+real number between the two endpoints of the enclosure has a continued
+fraction that begins with the same 9,770 terms, so its denominator is at
+least that of the last certified convergent.
+
+\subsection{Relations that \texorpdfstring{$\sigma$}{sigma} does not satisfy}
+
+Ten thousand digits can rule out, with proof, closed forms of particular
+kinds.  Let $x_0,\ldots,x_k$ be real numbers known to within $10^{-10000}$,
+and let $r_i$ be the integer nearest to $10^{10000}x_i$.  If integers
+$c_0,\ldots,c_k$ of absolute value at most $h$ satisfied
+$c_0x_0+\cdots+c_kx_k=0$, the vector $(c_0,\ldots,c_k,\sum_ic_ir_i)$ would
+belong to the lattice spanned by the rows $(e_i,r_i)$, where $e_i$ is a unit
+vector, and its last entry would be small, at most $(k+1)h$ in absolute
+value.  But every nonzero vector of a lattice is at least as long as the
+shortest Gram--Schmidt vector of any basis, and lattice basis
+reduction~\cite{LLL82} produces a basis for which that length is large.  So
+no such relation exists for $h$ below a computable threshold.  The thresholds
+below are rigorous given the enclosure.
+
+Table~\ref{t-relations} gives the results.  In particular $\sigma$ is not
+algebraic of degree at most 16 with coefficients below $10^{587}$.  Nor is it
+tied to $\pi$ by any polynomial relation of total degree at most 8 with
+coefficients below $10^{221}$, although the squares of the singular values of
+$A$ sum to $\pi^2/6$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+numbers & count & no relation with coefficients up to \\
+\midrule
+$1,\sigma,\ldots,\sigma^{d}$, \quad $d=2$ & 3 & $10^{3333}$ \\
+\hfill $d=4$ & 5 & $10^{1999}$ \\
+\hfill $d=8$ & 9 & $10^{1110}$ \\
+\hfill $d=16$ & 17 & $10^{587}$ \\
+\hfill $d=32$ & 33 & $10^{302}$ \\
+\hfill $d=64$ & 65 & $10^{151}$ \\
+\hfill $d=128$ & 129 & $10^{74}$ \\
+$\sigma^i\pi^j$, \quad $i+j\leq4$ & 15 & $10^{665}$ \\
+\hfill $i+j\leq8$ & 45 & $10^{221}$ \\
+$1,\sigma,\sigma^2$ and twelve constants & 15 & $10^{665}$ \\
+\bottomrule
+\end{tabular}
+\caption{Integer relations excluded by the 10,048 places.  The twelve
+constants are $\pi$, $\pi^2$, $\pi^3$, $\log2$, $\log3$, $\zeta(3)$, Catalan's
+constant, Euler's constant, $e$, $\sqrt2$, $\sqrt3$, and $\sqrt5$.}
+\label{t-relations}
+\end{table}

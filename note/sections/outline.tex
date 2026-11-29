@@ -1,0 +1,72 @@
+\section{Outline of the method}\label{s-outline}
+
+To evaluate $g(\lambda_0)$ we must eliminate infinitely many coordinates.  The
+method does it in three steps.  Figure~\ref{f-zones}(a) shows the layout.
+
+\begin{enumerate}
+\item \emph{Junction.}  Choose an integer $C$ and put $b=C+\half$.  Replace
+counting measure on the integers beyond $b$ by Lebesgue measure on
+$[b,\infty)$, and correct the weights of the $L$ integers on either side of $b$.
+The kernel is unchanged.  The error of this replacement decreases
+geometrically as $C$ grows (\S\ref{s-junction}).
+
+\item \emph{Tail.}  Eliminate the half line $[b,\infty)$ analytically.  This is
+the eliminated group of Proposition~\ref{p-stages}.  Its effect on the integers that
+remain is a smooth correction to the kernel, computed from an expansion with
+$M$ terms whose coefficients are polynomials of degree $P$.  The errors
+decrease geometrically in $M$ and in $P$ (\S\ref{s-tail}).
+
+\item \emph{Head.}  What remains is a finite matrix $S(\lambda_0)$ on the
+integers $1,\ldots,C+L$.  Compute $g(\lambda_0)$ from it, and take a Newton
+step (\S\ref{s-solving}).
+\end{enumerate}
+
+Every approximation converges geometrically in its parameter, so $D$ digits
+cost parameters proportional to $D$.
+
+For ten thousand digits a third zone is put between the head and the tail,
+as in Figure~\ref{f-zones}(b).  The half line is eliminated only beyond a
+distant cutoff $J$, and Lebesgue measure on the \emph{bridge} $[b,J)$ is
+replaced by a quadrature rule.  This shortens the tail expansion and changes
+nothing else (\S\ref{s-scale}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+% (a) head and tail
+\node[anchor=east] at (0.2,0) {(a)};
+\draw[->] (0.5,0) -- (12.4,0);
+\foreach \x in {0.8,1.1,...,5.4} \fill (\x,0.13) circle (1.3pt);
+\draw[line width=2pt] (4.55,0) -- (12.1,0);
+\draw (4.55,-0.22) -- (4.55,0.36);
+\node[below] at (4.55,-0.22) {$b$};
+\node[below] at (0.8,-0.1) {$1$};
+\node[below] at (5.45,-0.1) {$C+L$};
+\node[above] at (2.3,0.3) {head: integers with weights $w_k$};
+\node[above] at (8.8,0.3) {tail: Lebesgue measure, eliminated};
+% (b) head, bridge and tail
+\node[anchor=east] at (0.2,-1.9) {(b)};
+\draw[->] (0.5,-1.9) -- (12.4,-1.9);
+\foreach \x in {0.8,1.1,...,3.9} \fill (\x,-1.77) circle (1.3pt);
+\draw (3.05,-2.12) -- (3.05,-1.54);
+\node[below] at (3.05,-2.12) {$b$};
+\draw (3.05,-1.9) -- (9.05,-1.9);
+\foreach \x in {3.05,4.55,6.05,7.55} {
+  \foreach \d in {0.1,0.33,0.75,1.17,1.4} \draw (\x+\d,-2.03) -- (\x+\d,-1.9);
+}
+\foreach \x in {4.55,6.05,7.55} \draw[densely dotted] (\x,-2.2) -- (\x,-1.6);
+\draw (9.05,-2.12) -- (9.05,-1.54);
+\node[below] at (9.05,-2.12) {$J$};
+\draw[line width=2pt] (9.05,-1.9) -- (12.1,-1.9);
+\node[above] at (1.7,-1.6) {head};
+\node[above] at (6.05,-1.6) {bridge: panels, each with the same rule in $\log x$};
+\node[above] at (10.7,-1.6) {tail};
+\end{tikzpicture}
+\caption{The index set after the junction.  Dots are integers, and the heavy
+line is the half line that is eliminated.  (a)~Head and tail.  The weights
+$w_k$ differ from $1$ below $b$, and from $0$ above it, only within $L$ of
+$b$.  (b)~With a bridge.  The half line is eliminated only beyond $J$, and
+$[b,J)$ carries panels of equal length in $\log x$, whose nodes are marked by
+ticks.}
+\label{f-zones}
+\end{figure}

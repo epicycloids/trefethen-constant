@@ -1,0 +1,47 @@
+\section{The digits}\label{s-digits}
+
+The last stage gives the following.
+
+\begin{theorem}
+Let $\sigma_-$ and $\sigma_+$ be the two rational numbers with 10,070 decimal
+places recorded in the file \code{digits/enclosure.json} of the repository.
+Then
+\[
+\sigma_- \leq \sigma \leq \sigma_+, \qquad
+\sigma_+-\sigma_- = 8.519\ldots\times10^{-10050} .
+\]
+The two endpoints agree to 10,048 decimal places, so those are the first
+10,048 decimal places of $\sigma$.  They begin and end
+\[
+\sigma = 1.27422\,41528\,21228\,18821\,23406\,39725\,\ldots\,
+09665\,21684\,28851\,79122\,98225\,668\ldots .
+\]
+\end{theorem}
+
+The next place is $8$ or $9$.  Appendix~\ref{s-all} prints all the places.
+In the convention of~\cite{BLWW04}, which counts the leading digit, this is
+10,049 digits.
+
+The proof is the output of the certified program for the last stage, combined
+with \S\ref{s-certificate} and Appendix~\ref{s-bounds}.  It is a
+computer-assisted proof: it relies on the program doing what
+\S\ref{s-scale} and \S\ref{s-certificate} say it does, and on the rounding
+allowances of Appendix~\ref{s-bounds}, which are described there but not
+derived line by line.
+
+\paragraph{The ten thousandth digit of $\tau$.}
+The sum $\tau$ of the ten answers needs each of them to ten thousand places.
+The nine values published with~\cite{BLWW04} are given to 10,002 significant
+digits, which is between 10,001 and 10,008 decimal places.  Taking each to be
+correct to within one unit of its last printed digit, and adding the
+enclosure of $\sigma$, the sum is determined to exactly 10,000 decimal places.
+It begins
+\[
+\tau = 1.49725\,88369\,42833\,32368\,95860\,97748\ldots,
+\]
+its decimal places 9,991 through 10,000 are $72364\,51337$, and the
+uncertainty of the nine published values reaches the place after that.  The
+ten thousandth decimal place of $\tau$ is $7$.  If the leading $1$ is counted
+as the first digit, the ten thousandth digit is $3$.  Either way the question
+at the end of~\cite{Tre02b} has an answer, conditional on the nine values we
+did not compute.

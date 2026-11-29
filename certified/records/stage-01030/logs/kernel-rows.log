@@ -1,0 +1,19 @@
+kernel rows {'degree': 1451, 'order': 112, 'bits': 3772, 'cutoff': ['3621', 23], 'width': ['1', 0]} stride 852
+audited row 0 of 112 seconds 0.1
+audited row 7 of 112 seconds 0.8
+audited row 14 of 112 seconds 1.4
+audited row 21 of 112 seconds 2.1
+audited row 28 of 112 seconds 2.6
+audited row 35 of 112 seconds 3.2
+audited row 42 of 112 seconds 3.8
+audited row 49 of 112 seconds 4.3
+audited row 56 of 112 seconds 4.7
+audited row 63 of 112 seconds 5.2
+audited row 70 of 112 seconds 5.7
+audited row 77 of 112 seconds 6.3
+audited row 84 of 112 seconds 6.8
+audited row 91 of 112 seconds 7.3
+audited row 98 of 112 seconds 7.7
+audited row 105 of 112 seconds 8.2
+audited row 112 of 112 seconds 8.7
+defect [2.1585786e-1108 +/- 4.57e-1116] seconds 8.7

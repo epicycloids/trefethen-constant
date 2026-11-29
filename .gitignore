@@ -1,8 +1,11 @@
 .venv/
 __pycache__/
 *.pyc
-work/
-dist/
-*.aux
-*.log
-*.out
+runs/
+certified/build/
+statistics/published/
+note/generated/
+note/*.aux
+note/*.log
+note/*.out
+note/*.toc
