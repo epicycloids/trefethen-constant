@@ -20,6 +20,17 @@ The published record is 273 digits, from 2004. This repository contains the
 first 10,048 decimal places, the programs that certify them, and a note that
 explains the method.
 
+## How this was made
+
+The note is by Logan Bell. For the most part its method is due to the AI model
+GPT-6.2 Astra, and most of its text was written by Claude Fable 5.2. His own
+contribution to the method is very limited. The programs are a collaboration
+of GPT-6.2 Astra, Claude Fable 5.2, and Claude Opus 5.5. GPT-6.2 Astra put
+together the original code that reached the 10,048 places, as it was
+developing the method, and the two Claude models cleaned it up and revised it.
+There is no log that says exactly who is responsible for what. The first page
+of the note says more. Corrections are welcome as issues.
+
 ## The result
 
 The file `digits/enclosure.json` holds two rational numbers, each written with
