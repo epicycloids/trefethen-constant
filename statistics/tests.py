@@ -20,6 +20,7 @@ SEED = 10048
 BASES = (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16)
 KHINCHIN = 2.6854520010653064
 LEVY = math.pi ** 2 / (12 * math.log(2))
+CHI_SQUARE_SAMPLES = 10000    # random numbers for the tail of the chi-square statistic of the quotients
 
 
 def chi_square_tail(statistic, freedom):
@@ -246,6 +247,14 @@ def main():
     observed["largest_at_index"] = position
     observed["convergent_before_largest"] = [str(before.numerator), str(before.denominator)]
     observed["last_denominator_digits"] = len(str(convergent(quotients).denominator))
+    # Successive partial quotients are dependent, so the chi-square law with ten degrees of
+    # freedom is only a guide for the statistic above.  Its tail probability is estimated from
+    # random numbers, the 500 above and more drawn here, after every other figure.
+    statistics = [s["chi_square"] for s in simulated]
+    statistics += [quotient_statistics(random_quotients(rng, scale, len(quotients) - 1))["chi_square"]
+                   for _ in range(CHI_SQUARE_SAMPLES - len(simulated))]
+    observed["chi_square_simulated_numbers"] = len(statistics)
+    observed["fraction_of_random_numbers_with_larger_chi_square"] = rank(observed["chi_square"], statistics)
     results["continued_fraction"] = observed
 
     (ROOT / "statistics" / "results.json").write_text(json.dumps(results, indent=2) + "\n")
@@ -263,7 +272,8 @@ def main():
     print(f"binary: run of {run[0]} at bit {run[2]}; "
           f"{results['binary_run']['fraction_of_random_strings_at_least_as_long']:.1%} of random strings do as well")
     print(f"continued fraction: {observed['count']} quotients, chi-square {observed['chi_square']:.2f} "
-          f"(p = {observed['p_value']:.2f}), geometric mean {observed['geometric_mean']:.4f} "
+          f"(chi-square law {observed['p_value']:.2f}, simulated "
+          f"{observed['fraction_of_random_numbers_with_larger_chi_square']:.3f}), geometric mean {observed['geometric_mean']:.4f} "
           f"(Khinchin {KHINCHIN:.4f}), Levy {observed['levy']:.4f} ({LEVY:.4f}), largest {observed['largest'][0]}")
 
 

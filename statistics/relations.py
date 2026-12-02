@@ -68,7 +68,13 @@ def gram_schmidt_minimum(basis):
             vector = [a - coefficient * b for a, b in zip(vector, other)]
         orthogonal.append(vector)
         squares.append(sum((a * a for a in vector), arb(0)))
-    return min(squares, key=lambda v: float(v.lower())).sqrt()
+    # The lower ends are compared as exact numbers.  They can be far larger
+    # than any float, and as floats they would all be infinite and equal.
+    smallest = squares[0].lower()
+    for square in squares[1:]:
+        if square.lower() < smallest:
+            smallest = square.lower()
+    return smallest.sqrt()
 
 
 def excluded_height(values):

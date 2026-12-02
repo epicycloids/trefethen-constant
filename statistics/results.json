@@ -380,6 +380,8 @@
       "415116753785",
       "325780007282"
     ],
-    "last_denominator_digits": 5024
+    "last_denominator_digits": 5024,
+    "chi_square_simulated_numbers": 10000,
+    "fraction_of_random_numbers_with_larger_chi_square": 0.415
   }
 }

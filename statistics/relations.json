@@ -5,7 +5,7 @@
       "s^1",
       "s^2"
     ],
-    "log10_excluded_height": 3333.206559017118
+    "log10_excluded_height": 3333.196700956771
   },
   "powers of the norm up to degree 4": {
     "terms": [
@@ -29,7 +29,7 @@
       "s^7",
       "s^8"
     ],
-    "log10_excluded_height": 1110.5408035569087
+    "log10_excluded_height": 1110.504509162906
   },
   "powers of the norm up to degree 16": {
     "terms": [
@@ -51,7 +51,7 @@
       "s^15",
       "s^16"
     ],
-    "log10_excluded_height": 587.4505027921424
+    "log10_excluded_height": 587.4003107883881
   },
   "powers of the norm up to degree 32": {
     "terms": [
@@ -89,7 +89,7 @@
       "s^31",
       "s^32"
     ],
-    "log10_excluded_height": 302.1669850664076
+    "log10_excluded_height": 301.6547666672123
   },
   "powers of the norm up to degree 64": {
     "terms": [
@@ -313,7 +313,7 @@
       "s^3 pi^1",
       "s^4 pi^0"
     ],
-    "log10_excluded_height": 665.9503567652646
+    "log10_excluded_height": 665.8037795528636
   },
   "monomials s^i pi^j with i + j <= 8": {
     "terms": [
@@ -363,7 +363,7 @@
       "s^7 pi^1",
       "s^8 pi^0"
     ],
-    "log10_excluded_height": 221.25479845860897
+    "log10_excluded_height": 220.54735075719162
   },
   "1, s, s^2 and twelve classical constants": {
     "terms": [
@@ -383,6 +383,6 @@
       "sqrt 3",
       "sqrt 5"
     ],
-    "log10_excluded_height": 665.9120684195324
+    "log10_excluded_height": 665.829807526482
   }
 }
