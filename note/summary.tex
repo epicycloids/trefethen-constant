@@ -1,0 +1,633 @@
+% Ten thousand digits of Trefethen's third constant: a summary of the method.
+%
+% This states the method of note.tex with every object defined, and without
+% its derivations, experiments, and proofs. It uses the notation of that
+% note.
+
+\documentclass[12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+
+\title{Ten thousand digits of Trefethen's third constant: \\
+  a summary of the method}
+\author{Logan Bell}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+This summary states the method by which the note~\cite{note} computes
+$10{,}048$ decimal places of the norm in Problem~3 of Trefethen's
+hundred-digit challenge~\cite{trefethen2002a}.
+It defines every object that the method uses.
+It gives no derivations and no proofs, which are in the note.
+The section numbers in parentheses are those of the note.
+
+For the most part the method is due to the AI model GPT-6.2 Astra, and
+most of the writing of the note and of this summary was done by Claude
+Fable 5.2.
+The first page of the note says more about how it was made.
+
+\section{The problem (Section 1)}
+
+Let
+\[
+  a(x, y) = \frac{1}{b(x + y) - y}, \qquad b(z) = 1 + \frac{z (z - 1)}{2},
+\]
+and let $A$ be the infinite matrix with the entries $a_{jk} = a(j, k)$ for
+$j, k = 1, 2, \ldots$.
+We compute its norm $\|A\|$ as an operator on $\ell^2$, which is its
+largest singular value $\sigma_1$.
+
+\section{A scalar equation (Section 3)}
+
+We write the first row of $A$ as $a_1^T$ and the other rows as $\bar A$, and
+we put
+\[
+  H = \begin{bmatrix} 0 & A \\ A^T & 0 \end{bmatrix},
+  \qquad
+  h = \begin{bmatrix} 0 \\ a_1 \end{bmatrix},
+  \qquad
+  \bar H = \begin{bmatrix} 0 & \bar A \\ \bar A^T & 0 \end{bmatrix}.
+\]
+The matrix $\bar H$ is $H$ without its first row and column, and $h$ is the
+first column of $H$ without its first entry.
+For $\lambda > \|\bar H\|$ we define
+%
+\begin{equation}\label{e-g}
+  g(\lambda) = \lambda - h^T z(\lambda),
+  \qquad \text{where } (\lambda I - \bar H) z(\lambda) = h.
+\end{equation}
+%
+This is the Schur complement of the block $\lambda I - \bar H$ in the
+matrix $\lambda I - H$.
+In terms of the equations $A v = \lambda u$ and $A^T u = \lambda v$, the
+vector $z(\lambda) = (u_2, u_3, \ldots, v_1, v_2, \ldots)$ solves all of
+them except the first when $u_1 = 1$, and $g(\lambda)$ is the amount
+$\lambda u_1 - a_1^T v$ by which the first one fails.
+
+The function $g$ is increasing and concave, its only zero is $\sigma_1$,
+and
+\[
+  g'(\lambda) = 1 + \|z(\lambda)\|_2^2.
+\]
+We find the zero by Newton's method,
+%
+\begin{equation}\label{e-newton}
+  \lambda_1 = \lambda_0 - \frac{g(\lambda_0)}{g'(\lambda_0)},
+\end{equation}
+%
+for which $|\lambda_1 - \sigma_1| \leqslant 6 (\lambda_0 - \sigma_1)^2$
+when $\lambda_0 \geqslant 1.2$.
+Everything that follows serves to evaluate $g(\lambda_0)$ and
+$g'(\lambda_0)$.
+
+\section{Weights and integrals beyond $n$ (Sections 5 and 7)}
+
+Let $n$ and $L$ be integers with $1 \leqslant L < n$.
+Let $\delta$ be the central difference,
+$\delta f(x) = f(x + 1/2) - f(x - 1/2)$, so that
+\[
+  \delta^{2r-1} f\Bigl(n + \frac{1}{2}\Bigr)
+  = \sum_{i=0}^{2r-1} (-1)^i \binom{2r - 1}{i} f(n + r - i),
+\]
+and let $\gamma_1, \gamma_2, \ldots$ be the coefficients of the series
+\[
+  \frac{1}{2 \operatorname{arcsinh}(\zeta/2)} - \frac{1}{\zeta}
+  = \sum_{r=1}^\infty \gamma_r \zeta^{2r-1}
+  = \frac{\zeta}{24} - \frac{17 \zeta^3}{5760}
+  + \frac{367 \zeta^5}{967680} - \cdots.
+\]
+A sum over the integers beyond $n$ is replaced according to
+%
+\begin{equation}\label{e-central}
+  \sum_{k > n} f(k)
+  \approx \int_{n + 1/2}^\infty f(x) dx
+  + \sum_{r=1}^L \gamma_r \delta^{2r-1} f\Bigl(n + \frac{1}{2}\Bigr).
+\end{equation}
+%
+This is the Euler--Maclaurin formula at $n + 1/2$, with central
+differences in place of its derivatives.
+For a sum over all the positive integers it reads
+\[
+  \sum_{k=1}^\infty f(k)
+  \approx \sum_{k=1}^{n+L} w_k f(k) + \int_{n + 1/2}^\infty f(x) dx,
+\]
+with the weights
+%
+\begin{equation}\label{e-w}
+  w_k = [k \leqslant n]
+  + \sum_{r=1}^L \gamma_r (-1)^{n+r-k} \binom{2r - 1}{n + r - k}.
+\end{equation}
+%
+Here $[k \leqslant n]$ is one if $k \leqslant n$ and zero otherwise, and
+a binomial coefficient whose lower index is negative or exceeds its upper
+index is zero.
+In particular $w_k = 1$ for $k \leqslant n - L$.
+
+We apply the formula to both sums in the equations $A v = \lambda u$ and
+$A^T u = \lambda v$.
+The unknowns are then two functions $u$ and $v$, defined at the integers
+$1, \ldots, n$ and at all real points beyond $n + 1/2$.
+With
+\[
+  f(x) = \begin{bmatrix} u(x) \\ v(x) \end{bmatrix},
+  \qquad
+  K(x, y) = \begin{bmatrix} 0 & a(x, y) \\ a(y, x) & 0 \end{bmatrix},
+\]
+the equations are
+%
+\begin{equation}\label{e-K}
+  \lambda f(x) = \sum_{k=1}^{n+L} w_k K(x, k) f(k)
+  + \int_{n + 1/2}^\infty K(x, y) f(y) dy,
+\end{equation}
+%
+for $x$ equal to $1, \ldots, n$ and for all real $x$ beyond $n + 1/2$.
+We define the function $g_L$ from~\eqref{e-K} as $g$ is defined
+in~\eqref{e-g}.
+We set $u(1) = 1$, we solve every equation of~\eqref{e-K} except the one
+for $u(1)$, and
+\[
+  g_L(\lambda) = \lambda - \sum_{k=1}^{n+L} w_k a(1, k) v(k)
+  - \int_{n + 1/2}^\infty a(1, y) v(y) dy.
+\]
+
+\section{The half line beyond $J$ (Sections 9 and 10)}
+
+Let $J$ be a point beyond $n + L$.
+The values $f(x)$ with $x > J$ are eliminated from~\eqref{e-K} exactly.
+The equations that remain, for $x$ equal to $1, \ldots, n$ and for
+$n + 1/2 < x \leqslant J$, are
+%
+\begin{equation}\label{e-KJ}
+  \lambda f(x) = \sum_{k=1}^{n+L} w_k \bigl(K + E\bigr)(x, k) f(k)
+  + \int_{n + 1/2}^J \bigl(K + E\bigr)(x, y) f(y) dy,
+\end{equation}
+%
+with
+%
+\begin{equation}\label{e-E}
+  E(x, y) = \frac{1}{\lambda} \int_J^\infty F(t, x)^T F(t, y) dt.
+\end{equation}
+%
+Here $F(t, x)$, for $t \geqslant J$ and $1 \leqslant x \leqslant t$, is
+the continuous $2 \times 2$ matrix function with
+$|F(t, x)| \leqslant 4/t^2$ that satisfies
+%
+\begin{equation}\label{e-F}
+  F(t, x) = K(t, x)
+  + \frac{1}{\lambda} \int_t^\infty F(s, t)^T F(s, x) ds.
+\end{equation}
+%
+For $\lambda \geqslant 1$ and $J \geqslant 4$ there is exactly one such
+function, and the equations~\eqref{e-KJ} are equivalent to~\eqref{e-K}.
+
+\paragraph{The series.}
+For $0 \leqslant \xi \leqslant 1$ let
+\[
+  \rho_0(\xi) = \frac{2}{(1 + \xi)^2},
+  \qquad
+  (1 + \xi)^2 \rho_m(\xi) = (1 + 3 \xi) \rho_{m-1}(\xi) - 2 \rho_{m-2}(\xi),
+\]
+with $\rho_{-1} = 0$, let $\tilde \rho_m$ be defined in the same way with
+$3 + \xi$ in place of $1 + 3 \xi$, and let
+\[
+  K_m(\xi) =
+  \begin{bmatrix} 0 & \rho_m(\xi) \\ \tilde \rho_m(\xi) & 0 \end{bmatrix},
+\]
+so that $t^2 K(t, \xi t) = \sum_{m \geqslant 0} K_m(\xi) t^{-m}$.
+Let
+%
+\begin{equation}\label{e-recursion}
+  F_m(\xi) = K_m(\xi) + \frac{1}{\lambda} \sum_{i+j=m-1}
+  \int_0^1 \theta^{m+1} F_i(\theta)^T F_j(\xi \theta) d\theta
+\end{equation}
+%
+for $m = 0, 1, 2, \ldots$, where the sum is empty for $m = 0$.
+For $\lambda \geqslant 1.2$ and $t \geqslant 12$,
+\[
+  F(t, x) = \frac{1}{t^2} \sum_{m=0}^\infty F_m\Bigl(\frac{x}{t}\Bigr)
+  t^{-m},
+\]
+and stopping the sum after $m = M$ changes $t^2 F(t, x)$ by at most
+\[
+  5.73 \, \Bigl(\frac{25}{4t}\Bigr)^{M+1}.
+\]
+
+\paragraph{Polynomials.}
+Let $P$ be a positive integer.
+We replace $\rho_m$ and $\tilde \rho_m$ by the polynomials of degree $P$
+that interpolate them at the $P + 1$ zeros of the Chebyshev polynomial
+$T_{P+1}(1 - 2 \xi)$, and we write $K_{m,\beta}$ for the matrix of the
+coefficients of $\xi^\beta$ in these two polynomials, arranged as in
+$K_m$.
+The recursion~\eqref{e-recursion} then gives polynomials
+\[
+  F_m(\xi) = \sum_{\beta=0}^P F_{m,\beta} \xi^\beta,
+\]
+whose coefficients are the $2 \times 2$ matrices
+%
+\begin{equation}\label{e-coefficients}
+  F_{m,\beta} = K_{m,\beta} + \frac{1}{\lambda} \sum_{i+j=m-1}
+  \biggl( \sum_{\alpha=0}^P
+  \frac{F_{i,\alpha}}{\alpha + \beta + m + 2} \biggr)^T F_{j,\beta}.
+\end{equation}
+%
+With these polynomials and with the series stopped at $m = M$, the
+integral~\eqref{e-E} is
+%
+\begin{equation}\label{e-EMP}
+  E_{M,P}(x, y) = \frac{1}{\lambda J^3}
+  \sum_{i, j = 0}^M \sum_{\alpha, \beta = 0}^P
+  \frac{J^{-i-j}}{i + j + \alpha + \beta + 3}
+  F_{i,\alpha}^T F_{j,\beta}
+  \Bigl(\frac{x}{J}\Bigr)^\alpha \Bigl(\frac{y}{J}\Bigr)^\beta.
+\end{equation}
+
+\section{The quadrature rule up to $J$ (Sections 6 and 14)}
+
+Let $p$ and $m$ be positive integers, and let $J = 64^p (n + 1/2)$.
+The interval from $n + 1/2$ to $J$ consists of $p$ panels.
+The panel with number $i = 1, \ldots, p$ runs from
+$\ell = 64^{i-1} (n + 1/2)$ to $64 \ell$, and it carries the $m$ nodes
+\[
+  \ell \, 2^{-36} \bigl\lfloor 2^{36} \cdot 64^{c_l} \bigr\rfloor,
+  \qquad
+  c_l = \frac{1}{2} \Bigl(1 - \cos \frac{(2l - 1) \pi}{2m}\Bigr),
+  \qquad l = 1, \ldots, m.
+\]
+A node $x$ of this panel has the weight $x \, v \log 64$.
+The numbers $v$, one for each node, are determined by the condition that
+the sum of $v \, \varphi(\psi)$ over the nodes equals
+$\frac{1}{2} \int_{-1}^1 \varphi(\psi) d\psi$ for every polynomial
+$\varphi$ of degree less than $m$, where
+$\psi = 2 \log(x/\ell)/\log 64 - 1$ at the node $x$.
+The integral of a function over the panel is replaced by the sum of its
+values at the nodes with these weights.
+
+\section{The finite problem (Section 11)}
+
+The points of the finite problem are the integers $1, \ldots, n + L$, with
+the weights~\eqref{e-w}, and the $p m$ nodes, with the weights of the rule.
+We list them as $x_1, \ldots, x_N$, the integers first, with weights
+$w_1, \ldots, w_N$, so that $N = n + L + p m$.
+The equations~\eqref{e-KJ}, with the rule for the integral and with
+$E_{M,P}$ for $E$, are
+%
+\begin{equation}\label{e-finite}
+  \lambda f(x_i) = \sum_{j=1}^N w_j G(x_i, x_j) f(x_j),
+  \qquad G = K + E_{M,P}.
+\end{equation}
+%
+Let $f$ also denote the vector of the $2N$ unknowns, let $G$ be the matrix
+of order $2N$ with the blocks $G(x_i, x_j)$, and let $W$ be the diagonal
+matrix with each weight twice.
+Then~\eqref{e-finite} reads $G W f = \lambda f$.
+The first unknown is $u(1)$.
+We put
+\[
+  B = \lambda W - W G W
+  = \begin{bmatrix} \beta & b^T \\ b & \bar B \end{bmatrix},
+  \qquad
+  f = \begin{bmatrix} 1 \\ z \end{bmatrix},
+\]
+where the first row and column of $B$ are split off, and we define
+\[
+  \hat g(\lambda) = \beta - b^T \bar B^{-1} b.
+\]
+This is the function~\eqref{e-g} for the finite problem.
+For an arbitrary vector $z$, with $r = b + \bar B z$,
+%
+\begin{equation}\label{e-stationary}
+  f^T B f = \hat g(\lambda) + r^T \bar B^{-1} r.
+\end{equation}
+%
+When $r = 0$, the slope is
+%
+\begin{equation}\label{e-slope}
+  \hat g'(\lambda) = f^T W f
+  - f^T W \frac{\partial E_{M,P}}{\partial \lambda} W f.
+\end{equation}
+%
+The derivative of $E_{M,P}$ is formed from~\eqref{e-EMP} and from the
+matrices $D_{m,\beta} = -\lambda \, \partial F_{m,\beta}/\partial \lambda$,
+which satisfy
+\begin{align*}
+  D_{m,\beta} = \frac{1}{\lambda} \sum_{i+j=m-1} \biggl[
+  & \biggl( \sum_{\alpha=0}^P
+  \frac{F_{i,\alpha} + D_{i,\alpha}}{\alpha + \beta + m + 2} \biggr)^T
+  F_{j,\beta} \\
+  & {} + \biggl( \sum_{\alpha=0}^P
+  \frac{F_{i,\alpha}}{\alpha + \beta + m + 2} \biggr)^T D_{j,\beta}
+  \biggr].
+\end{align*}
+By~\eqref{e-EMP}, $-\lambda \, \partial E_{M,P}/\partial \lambda$ is the
+right side of~\eqref{e-EMP} with
+$F_{i,\alpha}^T F_{j,\beta} + D_{i,\alpha}^T F_{j,\beta}
++ F_{i,\alpha}^T D_{j,\beta}$
+in place of $F_{i,\alpha}^T F_{j,\beta}$.
+
+\section{A step of Newton's method (Sections 11 to 13)}
+
+A step starts from a number $\lambda_0$ that is correct to $d$ digits, and
+it produces one that is correct to about $2d$ digits.
+We write $D$ for the number of decimal places that the step aims at, so
+that $D$ is about $2d$.
+The step consists of the following.
+\begin{enumerate}
+\item The matrices $F_{m,\beta}$ and $D_{m,\beta}$ for
+  $\lambda = \lambda_0$, from~\eqref{e-coefficients}.
+\item A vector $z$ for which $r = b + \bar B z$ is zero to $d$ digits.
+\item The number $q = f^T B f$, with $f = (1, z)$, in arithmetic of $2d$
+  digits.
+  By~\eqref{e-stationary} it is $\hat g(\lambda_0)$ to $2d$ digits.
+  It requires one product of the vector $W f$ with the matrix $G$.
+\item The slope~\eqref{e-slope} for the same $f$, to $d$ digits.
+\item The step~\eqref{e-newton}, with $q$ for $g(\lambda_0)$ and the slope
+  for $g'(\lambda_0)$.
+\end{enumerate}
+
+\paragraph{The vector $z$.}
+Let $Q$ be the matrix $G W$ without its first row and column, and let $s$
+be the first column of $G W$ without its first entry.
+The equation $r = 0$ is
+\[
+  (\lambda I - Q) z = s.
+\]
+We solve it by an iteration on several finite problems of the kind
+defined in the last four sections, which we call meshes.
+The mesh for $d'$ digits has the same $J$ and
+\begin{gather*}
+  n = \lceil 1.70 \, d' \rceil + 55, \qquad
+  L = \lceil 0.80 \, d' \rceil + 12, \qquad
+  m = \Bigl\lceil \frac{(d' + 32) \log 10}{\theta} \Bigr\rceil + 3, \\
+  P = \lceil 1.39 \, d' \rceil + 20, \qquad
+  M = \Bigl\lceil \frac{d' + 16}{\log_{10}(0.16 J)} \Bigr\rceil + 6,
+\end{gather*}
+where $\theta = \operatorname{arcsinh}(4.6/\log 64)$, and the series in its
+products with $K$, defined below, have
+$k = \lceil (d' + 22)/(-\log_{10} 0.201) \rceil + 5$ terms.
+Its panels begin at its own $n + 1/2$.
+Each reaches $64$ times as far as the one before, except the last, which
+ends at $J$.
+The last panel reaches between $1.5$ and $96$ times as far as it begins,
+and its rule is that of the last section with this number in place of
+$64$, both in the rule and in the formula for $m$.
+
+Let two meshes be given, a fine one and a coarse one, and let $Q$ and $Q_c$
+be their matrices.
+Let $Q_{cf}$ be the matrix whose blocks are $w_j G(x_i, x_j)$ for the
+points $x_i$ of the coarse mesh and the points $x_j$ of the fine one with
+their weights $w_j$, and let $Q_{fc}$ be the matrix with the two meshes
+exchanged, both without the row and the column of the first unknown.
+With
+\[
+  A = \frac{1}{\lambda} I + \frac{1}{\lambda^2} Q
+  + \frac{1}{\lambda^2} Q_{fc} (\lambda I - Q_c)^{-1} Q_{cf},
+\]
+one sweep of the iteration on the fine mesh replaces $z$ by
+\[
+  z + A \bigl(s - (\lambda I - Q) z\bigr).
+\]
+Sweeps are repeated until the residual $s - (\lambda I - Q) z$ has
+$\sum_i |w_i| r_i^2 < 10^{-2 d''}$, where $r_i$ are its entries and $w_i$
+the weights of their points.
+The number $d''$ is $\lfloor D/2 \rfloor + 20$ on the top mesh of the
+hierarchy below, and $d' - 14$ on a lower mesh for $d'$ digits.
+
+The meshes form a hierarchy.
+The top mesh is the mesh for $\lfloor D/2 \rfloor + 60$ digits, except in
+the eleventh of the twelve steps, where it is the mesh for $2745$ digits.
+Below a mesh for $d'$ digits with $d' \geqslant 145$ lies the mesh for
+$\max(55, \lceil d'/4 \rceil + 12)$ digits, and the inverse of
+$\lambda I - Q_c$ in $A$ is applied by the same iteration on that mesh.
+On a mesh for fewer than $145$ digits the system is solved by the method
+of conjugate gradients, with the bilinear form $\sum_i w_i x_i y_i$ in
+place of an inner product.
+When $z$ has been found on the top mesh, the vector $z$ of the finite
+problem of the last section has the entries
+$\frac{1}{\lambda} \sum_j w_j G(x_i, x_j) f_j$, where the sum is over the
+points $x_j$ of the top mesh with the vector $f = (1, z)$ found there, and
+$x_i$ are the points of the finite problem.
+
+\paragraph{Products with $E_{M,P}$.}
+The matrices $G$ and $Q$ are not formed.
+By~\eqref{e-EMP}, the product of $E_{M,P}$ with a vector $W f$ has, at the
+point $x$, the value
+\[
+  \frac{1}{\lambda J^3} \sum_{i, \alpha}
+  \Bigl(\frac{x}{J}\Bigr)^\alpha (J^{-i} F_{i,\alpha})^T
+  \sum_{j, \beta} \frac{J^{-j} F_{j,\beta}}{i + \alpha + j + \beta + 3}
+  \sum_l \Bigl(\frac{x_l}{J}\Bigr)^\beta w_l f_l,
+\]
+where $f_l$ stands for the two unknowns at the point $x_l$.
+The sums are formed from the right.
+The last one gives $P + 1$ moments of the vector, and the result is a
+polynomial of degree $P$ in $x/J$, which is evaluated at every point.
+
+\paragraph{Products with $K$.}
+The product of $K$ with a vector $W f$ consists of the sums
+\[
+  \sum_j a(x_i, x_j) w_j v(x_j), \qquad \sum_j a(x_j, x_i) w_j u(x_j)
+\]
+for every $i$.
+As functions of the second point $y = x_j$, with $x = x_i$,
+\begin{align*}
+  a(x, y) & = \frac{2}{y^2 + (2x - 3) y + x^2 - x + 2}, \\
+  a(y, x) & = \frac{2}{y^2 + (2x - 1) y + x^2 - 3x + 2}.
+\end{align*}
+Let $x$ lie in the octave $2^r \leqslant x < 2^{r+1}$.
+The terms with $2^{r-3} \leqslant y < 2^{r+4}$ are added one by one.
+For the others we write either denominator as $y^2 + c_1 y + c_0$.
+For $y < 2^{r-3}$,
+\[
+  \frac{2}{y^2 + c_1 y + c_0} = \frac{2}{c_0} \sum_{l=0}^\infty s_l y^l,
+  \qquad
+  s_l = -\frac{c_1 s_{l-1} + s_{l-2}}{c_0},
+\]
+with $s_0 = 1$ and $s_{-1} = 0$, and for $y \geqslant 2^{r+4}$,
+\[
+  \frac{2}{y^2 + c_1 y + c_0}
+  = \frac{2}{y^2} \sum_{l=0}^\infty t_l y^{-l},
+  \qquad
+  t_l = -(c_1 t_{l-1} + c_0 t_{l-2}),
+\]
+with $t_0 = 1$ and $t_{-1} = 0$.
+Both series are stopped after $k$ terms, or sooner at points $x$ for which
+they converge faster, by the rule of appendix~C.8 of the note.
+The sums over these $y$ are then the series applied to the moments
+$\sum_j w_j v(x_j) x_j^l$ and $\sum_j w_j v(x_j) x_j^{-l-2}$ of the points
+below $2^{r-3}$ and from $2^{r+4}$ on, and likewise with $u$.
+The moments are formed once for each octave and serve all its points.
+The term of order $l$ of either series is at most $(l + 1) \, 0.2^l$ times
+the first.
+
+\section{The computation (Section 14)}
+
+Starting from $1.2742241528$, the computation takes twelve steps of
+Newton's method.
+They aim at $D = 14$, $22$, $38$, $70$, $134$, $262$, $518$, $1030$,
+$2054$, $2800$, $5400$, and $10030$ decimal places.
+A step that aims at $D$ places has
+\begin{gather*}
+  m = \Bigl\lceil \frac{(D + 22) \log 10}{\theta} \Bigr\rceil + 3, \qquad
+  P = \lfloor 1.39 \, D \rfloor + 20, \\
+  M = \Bigl\lceil \frac{D + 10}{\log_{10}(0.16 J)} \Bigr\rceil + 4, \qquad
+  k = \Bigl\lceil \frac{D + 22}{-\log_{10} 0.201} \Bigr\rceil + 5.
+\end{gather*}
+The first ten steps have $n = \lceil 1.66 \, D \rceil + 100$ and
+$L = \lceil 0.7727 \, D \rceil + 8$, and the last two have
+$(n, L) = (8971, 4180)$ and $(16651, 7750)$.
+The number of panels $p$ is $3$ in the first six steps, and then $4$, $4$,
+$5$, $5$, $6$, and $10$.
+Table~\ref{t-sizes} lists the sizes of the last step, which starts from
+$5{,}419$ certified decimal places.
+The twelve steps took $11.1$ hours on $20$ threads of a 24-core processor,
+and the last took $9.5$ of them.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lr}
+    \hline
+    $n$ & 16{,}651 \\
+    $L$ & 7{,}750 \\
+    Panels $p$ & 10 \\
+    Nodes $m$ on each panel & 24{,}254 \\
+    $J = 64^p (n + 1/2)$ & $1.9 \times 10^{22}$ \\
+    Terms $M$ of the series for $F$ & 472 \\
+    Degree $P$ of the polynomials & 13{,}961 \\
+    Terms $k$ of the series in the products with $K$ & 14{,}431 \\
+    Points $N$ & 266{,}941 \\
+    Digits of the top mesh for $z$ & 5{,}075 \\
+    Points of the top mesh for $z$ & 148{,}030 \\
+    \hline
+  \end{tabular}
+  \caption{The sizes of the last step.}
+  \label{t-sizes}
+\end{table}
+
+\section{The certificate (Section 15)}
+
+In each step the computation of $g(\lambda_0)$ is carried out with a bound
+for every approximation.
+The number $\lambda_0$ is a rational number whose denominator is a power
+of two.
+Let $\tilde g$ be the function $\hat g$ of the finite problem with the
+exact $E$ of~\eqref{e-E} in place of $E_{M,P}$.
+The program has a vector $z$, and with $f = (1, z)$ it forms
+\[
+  q = \sum_i w_i f_i (\lambda_0 f - G W f)_i,
+  \qquad
+  R = \sum_{i \geqslant 2} |w_i| (\lambda_0 f - G W f)_i^2,
+\]
+as intervals.
+The long arithmetic is done with integers that stand for multiples of
+\[
+  \epsilon_F = 2^{-\lceil (D + 24) \log_2 10 + 90 \rceil - 180},
+  \qquad
+  \epsilon_K = 2^{-\lceil (D + 36) \log_2 10 \rceil - 90},
+\]
+the first in the recursion~\eqref{e-coefficients} and in the products with
+$E_{M,P}$, and the second in the products with $K$.
+Each computed entry of $G W f$ is given the radius
+\begin{align*}
+  & 2 \epsilon_W + \frac{5 e \, \|W f\|_1}{J^3}
+  + 16 \, \|W f\|_1 \, (k + 2) \, \frac{0.201^{k+1}}{(1 - 0.201)^2}
+  + 30 (N + 1)(k + 5) \epsilon_K \\
+  & \quad {} + 150 (1 + c_F)^2 (1 + \|W f\|_1) (N + P + M + k + 6)^3
+  (\epsilon_F + \epsilon_K),
+\end{align*}
+with
+\[
+  e = 2 \Bigl( \frac{\Delta}{1 - 3/J - 2/J^2}
+  + 16 (1 + c_F)^2 (P + 1)(M + 1) \epsilon_F \Bigr)
+  + 6 \Bigl(\frac{25}{4J}\Bigr)^{M+1}.
+\]
+Here $\|W f\|_1$ is the sum of the absolute values of the entries of the
+vector $W f$ as it is converted to integers, and $\epsilon_W$ is the sum of
+the absolute values of the changes that the conversion makes.
+The number $c_F$ bounds the sum of the absolute values of the entries of
+all the matrices $J^{-m} F_{m,\beta}$.
+The number $\Delta$ bounds the sum over $m$ of $J^{-m}$ times the largest
+amount, for $0 \leqslant \xi \leqslant 1$, by which the two polynomials
+that stand for $\rho_m$ and $\tilde \rho_m$ fail to satisfy the recursion
+for $\rho_m$ and $\tilde \rho_m$.
+The program computes $c_F$ and $\Delta$ from the stored numbers, and it
+checks that the sum in parentheses is below $0.01$, that
+$13/(3 \lambda_0 J) < 1/2$, and that $e < 0.1$.
+With this radius the intervals for $q$ and $R$ contain the values that
+belong to the exact kernel $K + E$ (appendix~C of the note).
+Then
+\begin{align*}
+  |\tilde g(\lambda_0) - q| & \leqslant 4R, \\
+  |g_L(\lambda_0) - \tilde g(\lambda_0)|
+  & \leqslant \varepsilon_{\mathrm{rule}}
+  = 6 p \log 64 \; \frac{2 (24/\kappa_0^2)^2}{x_{\min}} \;
+  \frac{\varrho^{-m}}{1 - \varrho^{-1}}, \\
+  |g(\lambda_0) - g_L(\lambda_0)|
+  & \leqslant \varepsilon_{\mathrm{diff}}
+  = \frac{20000 \, B(n - L - 5, \, 2L + 2)}{2^{2L+2}}.
+\end{align*}
+Here $B$ is the Beta function, $\kappa_0 = \cos 1.15$, and
+\[
+  \varrho = e^\theta, \qquad
+  \theta = \operatorname{arcsinh} \frac{4.6}{\log 64}, \qquad
+  x_{\min} = \Bigl(n + \frac{1}{2}\Bigr)
+  \exp\Bigl(-\frac{\cosh \theta - 1}{2} \log 64\Bigr).
+\]
+The second inequality requires
+$3/x_{\min} + 2/x_{\min}^2 < \kappa_0^2/2$, and the third $n - L > 5$.
+Together,
+\[
+  |g(\lambda_0) - q| \leqslant 4R + \varepsilon_{\mathrm{rule}}
+  + \varepsilon_{\mathrm{diff}}.
+\]
+This holds for any vector $z$.
+
+The slope $g'(\lambda_0)$ is enclosed from the same vector, as
+\[
+  f^T W f - f^T W \frac{\partial E}{\partial \lambda} W f
+  \pm \Bigl( 33 \, \epsilon \, (2 \|f\| + \epsilon)
+  + 200 \sqrt{\varepsilon_{\mathrm{rule}}
+  + \varepsilon_{\mathrm{diff}}} \Bigr),
+\]
+where $\|f\|^2 = \sum_i |w_i| f_i^2$, and $\epsilon$ is $4 \sqrt{R}$ plus
+the norm of a vector with one unit of the stored $z$ in each entry.
+The second term is computed as in~\eqref{e-slope}, as an interval whose
+radius is derived in appendix~C.10 of the note.
+Let the two enclosures be $g(\lambda_0) \in [g_-, g_+]$ and
+$g'(\lambda_0) \in [s_-, s_+]$, and let $\varepsilon_0$ be the larger of
+$|g_-|$ and $|g_+|$.
+Since $g' \geqslant 1$, we have
+$|\sigma_1 - \lambda_0| \leqslant \varepsilon_0$, and since $|g''| < 12$
+between $\lambda_0$ and $\sigma_1$,
+\[
+  \sigma_1 \in \lambda_0
+  - \frac{[g_-, g_+]}{[s_- - 12 \varepsilon_0, \; s_+ + 12 \varepsilon_0]}.
+\]
+For the last step the two ends of this interval differ by
+$8.519\ldots \times 10^{-10050}$, and they agree to $10{,}048$ decimal
+places.
+These are the first $10{,}048$ decimal places of $\|A\|$, which begin
+\[
+  \|A\| = 1.27422\,41528\,21228\,18821\,23406\,39725 \ldots.
+\]
+
+\begin{thebibliography}{9}
+
+\bibitem{note}
+\textit{Ten thousand digits of Trefethen's third constant},
+December 2026.
+With the programs and the records of the computation at
+\url{https://github.com/epicycloids/trefethen-constant}.
+
+\bibitem{trefethen2002a}
+L.~N. Trefethen,
+A hundred-dollar, hundred-digit challenge,
+\textit{SIAM News}, 35(1), January/February 2002.
+
+\end{thebibliography}
+
+\end{document}

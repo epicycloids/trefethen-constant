@@ -35,8 +35,10 @@ stage of the computation.
 (`note/note.pdf`). Read it first. It begins with the problem and the earlier
 methods, develops the method one step at a time, each step from what the one
 before leaves missing, and says what is proved and what is not.
-`note/experiments/` holds the scripts behind the tables of its Sections 4 to
-12.
+`note/summary.pdf` states the method alone in twelve pages, with every object
+defined and without the derivations.
+`note/experiments/` holds the scripts behind the tables of the note's Sections
+4 to 12.
 
 `minimal/` is the method in two hundred lines. `minimal.py` does what Sections
 3, 7, 9 and 10 of the note describe, in the simplest arrangement; it computes
@@ -106,6 +108,7 @@ uv run python statistics/tau.py            # statistics/tau.txt
 uv run python minimal/experiments.py       # minimal/data/*.dat
 uv run python note/digit_table.py          # appendix D of the note
 tectonic note/note.tex                     # or pdflatex, twice, in note/
+tectonic note/summary.tex                  # the summary of the method
 ```
 
 The scripts in `note/experiments/` print the numbers of the note's tables.
