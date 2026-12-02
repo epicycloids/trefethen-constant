@@ -151,7 +151,7 @@ struct Geometry {
     // that ratio from the leading bits of the row's mantissa, and the table
     // gives a fraction of h that keeps the truncated remainder below that of
     // h terms at ratio .201: for every listed bound q, q^(fraction/1000) < .201.
-    // Appendix A of the note tabulates the seven values.
+    // Appendix C of the note tabulates the seven values.
     int row_degree(const Node& row, bool small) const {
         if (row.g < 4) return h;
         int ml = 63 - __builtin_clzl(row.m);

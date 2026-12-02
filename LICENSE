@@ -12,7 +12,7 @@ https://creativecommons.org/licenses/by/4.0/
 
 The programs and the data are licensed under the MIT License below. This
 covers all Python and C++ files, the Makefile, the files under digits/,
-certified/records/ and note/data/, the JSON and text results under
+certified/records/ and minimal/data/, the JSON and text results under
 statistics/, pyproject.toml, uv.lock, .python-version, and the .gitignore
 files.
 

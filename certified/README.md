@@ -9,22 +9,34 @@ the norm, encloses a scalar function `g` and its derivative at the seed, and
 takes one interval Newton step. A seed correct to `s` places yields about
 `2s - 3` certified places.
 
-The note, `note/note.pdf`, explains the method. Sections 7 and 8 describe what
-these programs do, and Appendix A derives the inequalities they evaluate.
+The note, `note/note.pdf`, explains the method. Its Sections 11 to 15 describe
+what these programs do, and its Appendix C derives the inequalities they
+evaluate.
 
 ## Vocabulary
 
-The programs use the terms of the note, with these additions.
+The programs have their own names for the objects of the note. This table
+says what each name stands for there.
 
-- The *shift* is the point at which a stage evaluates `g`: the seed, rounded
-  to a dyadic rational. The note writes it as λ₀.
-- The two components of a vector, `u` and `v` in the note, are called *left*
-  and *right*.
-- A *band* is an octave `[2^g, 2^(g+1))` of mesh points.
-- The *response* of the tail is the correction `T(λ)` of the note, applied to
-  a vector.
-- The *head product* is the mesh operator applied to a vector: the kernel
-  sums plus the response of the tail.
+| In the programs | In the note |
+|---|---|
+| *junction* `C` | the integer `n`; the sum over the integers beyond it becomes an integral from `n + 1/2` (Section 7) |
+| *corrections* `L` | the number `L` of central differences, which change the weights of the integers within `L` of `n` (Section 7) |
+| *cutoff* `J`, *tail* | the point `J` and the half line beyond it, which is eliminated (Section 9) |
+| *bridge*, *panels*, *panel rule* | the interval from `n + 1/2` to `J`, its panels, and the quadrature rule on each (Sections 6 and 14) |
+| *mesh*, *nodes* | the points `x_i` with their weights `w_i`: the integers up to `n + L` and the nodes of the panels (Section 11) |
+| *kernel rows* | the functions `ρ_m` and the polynomials that interpolate them (Section 10) |
+| *defect* | the amount by which those polynomials fail their recursion (Appendix C) |
+| *tail factors* | the coefficients `F_{m,β}` (Section 10) |
+| *response* of the tail | the added term `E` applied to a vector (Section 13) |
+| *head product* | the product `G W f` of the matrix with a vector: the kernel sums plus the response of the tail (Sections 11 and 13) |
+| *far series* | the series for sources in distant octaves (Section 13) |
+| *band* | an octave `[2^g, 2^(g+1))` of points |
+| *pinned* coordinate | the first unknown `u_1`, which is set to one (Section 3) |
+| *left*, *right* | the two components `u` and `v` of a vector |
+| *trial vector* | the vector `z`, which satisfies the equations to half the digits (Sections 11 and 12) |
+| *stage* | one step of Newton's method with its own sizes (Section 14) |
+| *seed*, *shift* | the starting value of a step, and that value rounded to a dyadic rational, `λ₀` (Section 15) |
 
 ## Build
 
@@ -95,7 +107,7 @@ are digits of the norm, so every seed is a prefix of the same number and the
 chain is a fixed sequence of computations.
 The stages through 1030 places take two minutes in all, and the next three
 1.6 hours. The last stage took 9.5 hours on 20 threads, about 120 CPU-hours,
-and at most 142 GB of memory; Section 7.5 of the note says where the time
+and at most 142 GB of memory; Section 14 of the note says where the time
 goes.
 
 The number of threads affects the running time only. The native libraries
@@ -167,8 +179,9 @@ each as a pair (mantissa, binary exponent). `decimal_lower` and
 `bounds` are balls printed to 14 digits:
 
 - `junction_error`: replacing the lattice beyond the junction by Lebesgue
-  measure with `L` corrections.
-- `bridge_error`: the panel rule on the bridge.
+  measure with `L` corrections. The note writes this bound as `ε_diff`.
+- `bridge_error`: the panel rule on the bridge. The note writes this bound
+  as `ε_rule`.
 - `row_defect`: the defect of the stored kernel rows in their recurrence.
 - `factor_roundoff`: fixed-point assembly of the tail factors.
 - `order_remainder`: truncating the expansion in `J/t` at order `M`.
@@ -205,9 +218,9 @@ step.
 ## Analytic inputs
 
 The programs evaluate inequalities in ball arithmetic, but the inequalities
-themselves come from analysis. Section 8 of the note explains how they
-combine and Appendix A derives them, except the allowances for rounding,
-which it describes without deriving. The constants that enter are:
+themselves come from analysis. Section 15 of the note explains how they
+combine and Appendix C derives them, including the allowances for rounding
+in the integer arithmetic. The constants that enter are:
 
 - in `value.py`: the Hilbert-Schmidt bound and its three checked hypotheses;
   the constant 20000 and the Beta integral in the junction term; the strip

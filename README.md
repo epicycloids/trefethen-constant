@@ -32,20 +32,26 @@ stage of the computation.
 ## What is here
 
 `note/` is the note, *Ten thousand digits of Trefethen's third constant*
-(`note/note.pdf`). Read it first. It develops the method from a one-paragraph
-idea down to the arithmetic, and says what is proved and what is not.
+(`note/note.pdf`). Read it first. It begins with the problem and the earlier
+methods, develops the method one step at a time, each step from what the one
+before leaves missing, and says what is proved and what is not.
+`note/experiments/` holds the scripts behind the tables of its Sections 4 to
+12.
 
 `minimal/` is the method in two hundred lines. `minimal.py` does what Sections
-4 to 6 of the note describe; it computes 50 digits in twelve seconds and 100
-in two minutes. `experiments.py` measures how many digits each truncation
-parameter buys and writes the data behind Figures 2 and 3 of the note.
+3, 7, 9 and 10 of the note describe, in the simplest arrangement; it computes
+50 digits in twelve seconds and 100 in two minutes. `experiments.py` measures
+how many digits each truncation parameter buys, and writes its tables to
+`minimal/data/`.
 
 `certified/` is the computation that produced the enclosure: the same method
-with fast summation, a bridge of quadrature panels, and a bound on every
-approximation. Its `README.md` explains how to build and run it.
-`certified/records/` holds the records of the run: for each of its twelve
-stages, the parameters, the enclosures of the scalar function and of its
-slope with every error term, the resulting interval, and the logs.
+with quadrature panels out to a distant point, a solution of half the
+accuracy found by iteration, fast summation, and a bound on every
+approximation (Sections 11 to 15 of the note). Its `README.md` explains how
+to build and run it. `certified/records/` holds the records of the run: for
+each of its twelve stages, which are the twelve steps of Newton's method in
+Section 14 of the note, the parameters, the enclosures of the scalar function
+and of its slope with every error term, the resulting interval, and the logs.
 
 `digits/` holds the enclosure and what it certifies: the decimal places, the
 binary and hexadecimal digits, and the partial quotients of the continued
@@ -97,27 +103,42 @@ uv run python statistics/expansions.py     # digits/binary.txt, hexadecimal.txt,
 uv run python statistics/tests.py          # statistics/results.json
 uv run python statistics/relations.py      # statistics/relations.json
 uv run python statistics/tau.py            # statistics/tau.txt
-uv run python minimal/experiments.py       # note/data/*.dat
-uv run python note/digit_table.py          # the appendix of the note
+uv run python minimal/experiments.py       # minimal/data/*.dat
+uv run python note/digit_table.py          # appendix D of the note
 tectonic note/note.tex                     # or pdflatex, twice, in note/
 ```
+
+The scripts in `note/experiments/` print the numbers of the note's tables.
+Each says in its first lines which table it belongs to and how to run it, for
+example
+
+```
+uv run --group analysis python note/experiments/end_corrections.py
+```
+
+Most take seconds. The last run of `more_digits.py` needs about 21 GB of
+memory and most of an hour on eight threads.
 
 ## Requirements
 
 Python 3.12 or later with `python-flint` 0.9.0, as pinned in `pyproject.toml`
-and `uv.lock`. The statistics also use `mpmath`. The certified computation
+and `uv.lock`. The statistics also use `mpmath`, and the scripts in
+`note/experiments/` use `mpmath` and `numpy`. The certified computation
 needs a C++17 compiler with OpenMP, and the GMP and FLINT libraries.
 
 ## What is proved
 
 The proof of the enclosure is computer-assisted. A program evaluates the final
-quantities with a bound attached to every approximation, and Appendix A of
-the note derives the inequalities it evaluates. Section 8 of the note explains
-how the bounds combine, and describes four checks that do not depend on them.
+quantities with a bound attached to every approximation, and Appendix C of
+the note derives the inequalities it evaluates. Section 15 of the note
+explains how the bounds combine, and describes four checks that do not depend
+on them.
 
 Two things are taken on trust. The first is that the programs do what the
-note says they do. The second is the allowance for rounding in the fixed-point
-arithmetic, which Appendix A describes but does not derive line by line.
+note says they do. The second is that the libraries they call for integer and
+ball arithmetic (GMP, FLINT, and Arb) do what their documentation says.
+Appendix C counts the rounding in the fixed-point arithmetic operation by
+operation.
 
 The first 5,419 places are also certified by the stage before the last, and
 shorter prefixes by the ten stages before that, each at its own sizes. The

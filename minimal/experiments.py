@@ -10,8 +10,7 @@ enough not to matter.  The error of a configuration is measured without
 Newton's method: g is evaluated at the known norm, and |g|/g' is the error that
 the configuration would make in the norm.
 
-The results are written as plain tables to `note/data/`, where Figures 2 and 3
-of the note read them.
+The results are written as plain tables to `minimal/data/`.
 """
 from pathlib import Path
 
@@ -35,13 +34,13 @@ def sweep(name, header, configurations, norm):
         digits = correct_digits(sizes, norm)
         rows.append(f"{value} {digits:.2f}")
         print(name, value, f"{digits:.2f}", flush=True)
-    (ROOT / "note" / "data" / f"{name}.dat").write_text("\n".join(rows) + "\n")
+    (ROOT / "minimal" / "data" / f"{name}.dat").write_text("\n".join(rows) + "\n")
 
 
 def main():
     ctx.dps = 240
     norm = arb((ROOT / "digits" / "decimal.txt").read_text().strip()[:230])
-    (ROOT / "note" / "data").mkdir(parents=True, exist_ok=True)
+    (ROOT / "minimal" / "data").mkdir(parents=True, exist_ok=True)
 
     # No bridge: head 1..C+L, tail from J = C + 1/2.
     sweep("junction", "C", [(C, Sizes(C, C // 2, 120, 46)) for C in range(10, 81, 10)], norm)

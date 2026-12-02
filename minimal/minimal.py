@@ -4,21 +4,30 @@
 
 The matrix has entries a(j, k) = 1/(binom(j+k-1, 2) + j) for j, k = 1, 2, ...
 Its norm is the largest eigenvalue of the block operator H = [[0, A], [A^T, 0]].
-This program follows Sections 4 to 6 of the note.
+This program follows Sections 3, 7, 9 and 10 of the note, with names of
+its own for the parts.
 
 1. Junction.  The integers 1, ..., C+L are kept, with weights that differ from
-   1 or 0 only within L of the junction b = C + 1/2.  The rest of the lattice
-   becomes Lebesgue measure on [b, oo).  See `junction_weights`.
-2. Tail.  The half line beyond a cutoff J is eliminated analytically.  Its
-   effect on the retained points is a smooth kernel, computed from the tail
-   factors, which satisfy a triangular recursion.  See `kernel_rows`,
-   `tail_factors` and `tail_kernel`.
+   1 or 0 only within L of the junction b = C + 1/2.  The rest of the sum
+   becomes an integral over [b, oo).  These are the central differences of
+   Section 7 of the note, where C is called n.  See `junction_weights`.
+2. Tail.  The half line beyond a cutoff J is eliminated exactly, as in
+   Sections 9 and 10.  Its effect on the retained points is a smooth kernel,
+   the added term E of the note.  It is computed from the tail factors, the
+   coefficients F of the note, which satisfy a triangular recursion.  See
+   `kernel_rows`, `tail_factors` and `tail_kernel`.
 3. Head.  The norm is the root of a scalar function g, the Schur complement of
-   everything but one coordinate.  Newton's method finds it in stages, with
-   sizes that double from one stage to the next.  See `scalar` and `norm`.
+   everything but one coordinate (Section 3).  Newton's method finds it in
+   stages, with sizes that double from one stage to the next.  See `scalar`
+   and `norm`.
 
-By default J = b.  With `panels` > 0 the cutoff moves out to J = 64^panels b
-and the bridge [b, J) carries Gauss-Legendre rules in log x, as in Section 7.
+By default J = b, so that no quadrature rule is needed.  The note always
+puts J beyond the integers that it keeps.  Here the integers between b and
+C + L lie beyond J, their ratios x/t exceed 1, and the polynomials in the
+ratio are taken on a correspondingly longer interval.  With `panels` > 0
+the cutoff moves out to J = 64^panels b, and the interval [b, J), which
+the program calls the bridge, carries Gauss-Legendre rules in log x, as in
+Sections 6 and 14 of the note.
 
 Nothing here is rigorous.  The arithmetic is ordinary multiprecision with the
 error bounds thrown away, and the sizes come from rules of thumb.  The
@@ -44,7 +53,7 @@ class Sizes:
 
     @classmethod
     def for_digits(cls, D, panels=0):
-        """Sizes that give about D digits, from the rates measured in the note."""
+        """Sizes that give about D digits, from the rates that `experiments.py` measures."""
         C = ceil(1.4 * D) + 6
         cutoff = (C + 0.5) * 64.0 ** panels
         P = ceil((1.35 if panels else 1.7) * D) + 10
@@ -223,7 +232,7 @@ def norm(D, panels=0):
     lam, d = arb("1.27"), 2
     while d < D + 3:
         d = min(2 * d, D + 3)
-        ctx.dps = 3 * d + 40  # the monomial basis on ratios beyond 1 costs digits; see Section 7 of the note
+        ctx.dps = 3 * d + 40  # the monomial basis on ratios beyond 1 costs digits
         sizes = Sizes.for_digits(d, panels)
         step = arb(10) ** (-(d // 2))
         g = scalar(lam, sizes)
