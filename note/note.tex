@@ -27,11 +27,36 @@
 \newtheorem{lemma}{Lemma}
 
 \title{Ten thousand digits of Trefethen's third constant}
-\author{}
+\author{Logan Bell}
 \date{December 2026}
 
 \begin{document}
 \maketitle
+
+\paragraph{How this note was made.}
+I worked on this problem by hand from around May to August 2023, and on and
+off from then until late 2025, when I did some workshopping with Gemini 2.5
+Pro.
+Since then I have used it as a test case for every frontier model released
+by OpenAI and Anthropic.
+I think that almost nothing of those attempts survived into the final
+method.
+For the most part I credit the method of this note to GPT-6.2 Astra (on Max
+effort), through the ChatGPT desktop application.
+Claude Fable 5.2 (on xhigh effort), through the Claude Code command-line
+tool, did most of the writing.
+
+My own contribution to the method is very limited.
+At some point I did entertain the idea of applying Newton's method to a
+Schur complement like the one of \S\ref{s-scalar}.
+It seemed infeasible to me, and making it work is most of the difficulty,
+so it is hard to call the method mine.
+I was not absent either.
+I directed how this note is organized and what it had to prove, and I had
+it audited by a separate session before it was published.
+
+I am responsible for this note, and corrections are welcome through the
+repository~\cite{repository}.
 
 \section{The problem}\label{s-problem}
 
@@ -3073,11 +3098,18 @@ $1.6 \times 10^{-18}$.
 
 The system on the coarse mesh is a problem of the same kind, and we solve
 it in the same way, with a still coarser mesh.
-A coarse mesh for a quarter of the digits of the fine one makes four sweeps
-enough at every level.
-At the bottom, where the mesh is sized for about a hundred digits, we
-solve~\eqref{e-z} by the method of conjugate gradients, with the weights in
-place of the usual inner product.
+Each mesh below the top is sized for a quarter of the digits of the one
+above it and twelve more.
+By \S\ref{s-smooth} a sweep gains about as many digits as the coarse mesh
+is sized for, so about four sweeps are expected at every level.
+The program does not fix their number.
+It repeats the sweeps until the sum of the squares of the entries of the
+residual, each multiplied by the absolute value of its weight, is as small
+as the level requires.
+A mesh that is sized for fewer than 145 digits has no coarser mesh below
+it.
+There we solve~\eqref{e-z} by the method of conjugate gradients, with the
+weights in place of the usual inner product.
 Because some weights are negative this is not an inner product, and the
 method is not guaranteed to converge.
 It converges quickly here.
@@ -3087,10 +3119,13 @@ The largest is about $-0.011$.
 
 The top of the hierarchy need not be the full mesh.
 The vector $z$ is needed to half the digits of the step, so the top mesh is
-sized for half the digits, and all the arithmetic on it is done with half
-the digits.
-When $z$ has been found there, one multiplication carries it to the points
-of the full mesh, by evaluating $(s + Q z)/\lambda$ at those points.
+sized for half the digits and about sixty more, and the arithmetic on it
+has little more than that many digits.
+In the last step the meshes of the hierarchy are sized for 5{,}075,
+1{,}281, 333, and 96 digits.
+When $z$ has been found on the top mesh, one multiplication carries it to
+the points of the full mesh, by evaluating $(s + Q z)/\lambda$ at those
+points.
 
 \subsection{What is still missing}\label{s-missing-iteration}
 
